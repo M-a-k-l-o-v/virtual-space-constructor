@@ -2,7 +2,9 @@
 
 Turn video of a real space into something you can poke: a 3D reconstruction, then a physics
 simulation of it, then actors inside it. Checkpoints in order: **1 reconstruct → 2 simulate → 3 actors**.
-How the project is run: [agent.md](agent.md). What each stage must do: [REQUIREMENTS.md](REQUIREMENTS.md).
+What each stage must do: [REQUIREMENTS.md](REQUIREMENTS.md). First write-up: [Why my first reconstruction stacked layers](report_notes/Stage%20Reports/Midas_pose_drift_as_baseline.md).
+
+**How it's built:** I design each experiment, run it and write up the results. The implementation is AI-assisted (Claude Code).
 
 ## Layout
 
@@ -12,7 +14,7 @@ How the project is run: [agent.md](agent.md). What each stage must do: [REQUIREM
 | `captures/` | Photos and videos the scripts save (not committed) |
 | `Virtual_space_constructor/` | Code, one folder per approach: `per_frame_stack_relative_inverse_depth/` (the old MiDaS + ICP prototype, P1) and `multi_view_geometry/` (P2: two-view SfM, VGGT). Shared env `live3d_env/` |
 | `Artifacts/` | Sketch board and past results (large files via Git LFS) |
-| `report_notes/` | Method notes for a possible write-up |
+| `report_notes/` | Stage write-ups and per-experiment notes (setup, refutation criterion, numbers, caveats) |
 
 ## Setup (macOS, Python 3.11)
 

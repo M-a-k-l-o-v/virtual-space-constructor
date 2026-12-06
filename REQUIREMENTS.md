@@ -1,6 +1,6 @@
 # VSC requirements: three main stages
 
-_23 Nov 2026. Repo copy of the working doc in Claude Docs; edit there first, then re-export._
+_Last updated 23 Nov 2026._
 
 ## Scope
 
@@ -14,7 +14,7 @@ VSC turns phone video of a real space into something you can poke, in three stag
 
 **One trained artifact per stage, each consumed by the next one:** the object completion model (1) makes partial objects whole, the material model (2) gives them physics, and the embodied actor (3) is trained in the worlds that result. The scene models, completion and materials, are the centrepiece. The simulated scene is the main result.
 
-**Sources:** `agent.md`, the checkpoint track and *What VSC trains* (claude.ai project docs, as of 23 Nov), the P1 write-up and experiment notes in `report_notes/`, and the Notion Decision log, Skill roadmap and Research reading list (probes P1–P8). Not yet synced with `claude/development-plan.md`.
+**Sources:** the project's checkpoint track and decision log, the P1 write-up and experiment notes in `report_notes/`, and the research reading list (probes P1–P8).
 
 ## Stage 1: Renderer
 
@@ -82,7 +82,7 @@ Stage 2 is done when you can push something in the reconstructed scene and it mo
 
 ## Stage 3: Actors *(provisional)*
 
-Stage 3 is done when actors are introduced into the simulated scene and the physics responds to them. One kind is a **full-scale embodied VLA** ("do it right", no cut-down version) trained in the worlds Stages 1–2 build. The other kind is non-individual: environmental processes, crowds and flows. On purpose, this section only pins down the interfaces. The actor's body and its first task stay open until Stage 2 is done (`agent.md`: don't settle checkpoint-3 details early). VSC's own contribution lies in the action representation, the action expert, the data and the training recipe, not in the backbone.
+Stage 3 is done when actors are introduced into the simulated scene and the physics responds to them. One kind is a **full-scale embodied VLA** ("do it right", no cut-down version) trained in the worlds Stages 1–2 build. The other kind is non-individual: environmental processes, crowds and flows. On purpose, this section only pins down the interfaces. The actor's body and its first task stay open until Stage 2 is done (design rule: don't settle checkpoint-3 details early). VSC's own contribution lies in the action representation, the action expert, the data and the training recipe, not in the backbone.
 
 ### Functional requirements
 
@@ -115,7 +115,7 @@ Every stage follows the same rules for how code gets built, written and publishe
 | --- | --- | --- |
 | NFR0.1 | **Order:** a stage starts only after the one before it passes its checks (1 → 2 → 3) | Probe status in the checkpoint track |
 | NFR0.2 | **From scratch first:** a plain NumPy version first, then the library, then a comparison of the two (the P2 two-view SfM did this) | Both versions committed |
-| NFR0.3 | **Readable code:** each file opens with what it computes; comments say *why*; small functions; no unused code or speculative options | Code review against `agent.md` |
+| NFR0.3 | **Readable code:** each file opens with what it computes; comments say *why*; small functions; no unused code or speculative options | Code review |
 | NFR0.4 | **Done means published:** the question and its answer, one figure or table with real numbers, how to reproduce it (commands, seed, hardware), and the caveats | Public write-up in `report_notes/` |
 | NFR0.5 | **Reproducible:** every number traces back to a script, a capture and a commit | Experiment note per run |
 | NFR0.6 | **Trained models are VSC's own:** pretrained models are frozen tools or starting points, never the thing claimed | Each write-up says what was trained and what was run |
@@ -132,4 +132,3 @@ Every stage follows the same rules for how code gets built, written and publishe
 - [ ] The actor's body (arm, mobile manipulator or humanoid). To be settled when Stage 3 is reached.
 - [ ] The stand-in-CAD pose route: a rough pose first, rotate into the canonical frame, complete, then track with keypoints and PnP. Should it become a Stage 1 probe? It isn't a requirement yet.
 - [ ] The entry point: start from the static scene or from SLAM? Deferred until the foundational reading; FR1.8 compares both.
-- [ ] Sync these requirements against `claude/development-plan.md`.

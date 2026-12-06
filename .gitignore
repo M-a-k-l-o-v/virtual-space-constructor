@@ -22,3 +22,7 @@ scanned_scene.ply
 .DS_Store
 .vscode/
 .idea/
+
+# Private working notes (kept locally, not published)
+agent.md
+report_notes/_v1_heavy_draft.md
