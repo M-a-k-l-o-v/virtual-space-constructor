@@ -1,8 +1,26 @@
-# open3d_world_recon_and_action_sim (VSC — Virtual Space Constructor)
+# Virtual Space Constructor (VSC)
 
 Turn video of a real space into something you can poke: a 3D reconstruction, then a physics
 simulation of it, then actors inside it. Checkpoints in order: **1 reconstruct → 2 simulate → 3 actors**.
-What each stage must do: [REQUIREMENTS.md](REQUIREMENTS.md). First write-up: [Why my first reconstruction stacked layers](report_notes/Stage%20Reports/Midas_pose_drift_as_baseline.md).
+Currently on checkpoint 1. What each stage must do: [REQUIREMENTS.md](REQUIREMENTS.md).
+
+## Latest result: per-frame depth can't be stacked into one surface
+
+![Depth disagreement between frames grows with distance from the checkerboard, even with perfect camera poses](report_notes/experiments/figures/2026-11-15_video-recon_midas_p1-baseline_rowC-layering.png)
+
+My first prototype estimated depth in each phone-video frame with MiDaS and stacked the frames with ICP.
+The result was several layered copies of the desk. Using a checkerboard as ground truth, I tested whether
+that was a tuning problem or the approach itself:
+
+- **Even with perfect camera poses, frames disagree on depth:** 2.4 mm at the board, 11.5 mm at 10–30 cm
+  and 30.5 mm at 30–60 cm from it. Pose noise can explain at most 1.6 mm of that, so the error is in the depth.
+- **Better ICP helps early but still drifts:** 15 mm vs 92 mm board error after 3 s, but every one of
+  15 settings still loses the board by 27–30 cm.
+- **So stacking per-frame depth is the wrong approach, not badly tuned.** Next: methods that estimate depth
+  and pose across many frames together (VGGT vs COLMAP), scored against the same board.
+
+Full write-up with method, limitations and what was only inferred:
+[Why my first reconstruction stacked layers](report_notes/Stage%20Reports/Midas_pose_drift_as_baseline.md).
 
 **How it's built:** I design each experiment, run it and write up the results. The implementation is AI-assisted (Claude Code).
 
