@@ -235,7 +235,9 @@ RealEstate10K uses 10 random frames per scene, timed on an H100; IMC is tourist-
 
 **Prediction, from the paper:** VGGT + BA is most accurate, then raw VGGT, then COLMAP. What carries over is the order, not the size of the gaps: the data and the metric are different here.
 
-**Three runs, on the same frames:**
+**Scenes:** three captures, each a different scene (the desk video is the first), all with the board in view. Results are reported per scene, not only as an average, because the winner may change with the scene.
+
+**Three runs, on the same frames within each scene:**
 - **Raw VGGT**: one forward pass predicts every frame's camera and depth; off by a single overall scale
 - **VGGT + BA**: `demo_colmap.py --use_ba` in the VGGT repo. Its matches come from a separate tracker network (VGGSfM), used frozen. Needs CUDA, so on the 4080
 - **COLMAP** (`pycolmap`): incremental structure-from-motion + BA; dense depth (multi-view stereo) needs CUDA, so on the 4080
