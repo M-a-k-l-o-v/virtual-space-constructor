@@ -55,7 +55,7 @@ Full write-up with method, limitations and what was only inferred:
 | Folder | What's in it |
 | --- | --- |
 | `capture/` | iPhone capture scripts (Continuity Camera + ffmpeg), checkerboard, camera calibration |
-| `captures/` | Photos and videos the scripts save (not committed) |
+| `captures/` | Photos and videos the scripts save. Only the desk video used in P1 and P1.2 is committed |
 | `Virtual_space_constructor/` | Code, one folder per approach: `per_frame_stack_relative_inverse_depth/` (the old MiDaS + ICP prototype, P1) and `multi_view_geometry/` (P1.2 pose error test, P2 two-view SfM, VGGT). Shared env `live3d_env/`; P1.2 has its own (see its `requirements.txt`) |
 | `Artifacts/` | Sketch board and past results (large files via Git LFS) |
 | `report_notes/` | Stage write-ups and per-experiment notes (setup, refutation criterion, numbers, caveats) |
@@ -70,6 +70,44 @@ Virtual_space_constructor/live3d_env/bin/pip install -r requirements.txt
 ```
 
 The first run downloads the MiDaS weights (~1.5 GB) into `~/.cache/torch/hub`.
+
+## Rerun P1.2
+
+The desk video is in `captures/videos/`. My saved outputs (COLMAP reference, every run, P1's MiDaS depths) are a
+710 MB download on the [p1.2-data release](https://github.com/M-a-k-l-o-v/virtual-space-constructor/releases/tag/p1.2-data).
+It needs Python 3.11 and an Apple Silicon Mac; I ran it on an M1 with 16 GB. From the repo root:
+
+```bash
+python3.11 -m venv .venv
+.venv/bin/pip install -r Virtual_space_constructor/multi_view_geometry/p12_pose_error/requirements.txt
+.venv/bin/pip install --no-deps "vggt @ git+https://github.com/facebookresearch/vggt.git@a288dd0"
+git clone --recursive https://github.com/naver/dust3r .venv/src/dust3r
+git -C .venv/src/dust3r checkout 4c24a6e && git -C .venv/src/dust3r submodule update --init --recursive
+curl -LO https://github.com/M-a-k-l-o-v/virtual-space-constructor/releases/download/p1.2-data/p12_run_outputs.zip
+unzip p12_run_outputs.zip
+```
+
+**Check my scores** from the saved outputs (under a minute). This rewrites the CSV in `report_notes/experiments/data/`:
+
+```bash
+.venv/bin/python Virtual_space_constructor/multi_view_geometry/p12_pose_error/score.py
+```
+
+**Rerun everything from the video** (under an hour on my Mac, plus the model downloads). Finished runs are skipped, so
+move mine away first. Keep `captures/cache/p1_video_2026-10-28_162722_step10.npz`, which has the MiDaS depths:
+
+```bash
+mv captures/cache/p12 captures/cache/p12_saved
+cd Virtual_space_constructor/multi_view_geometry/p12_pose_error
+../../../.venv/bin/python run_colmap.py
+../../../.venv/bin/python run_methods.py
+../../../.venv/bin/python run_methods.py dust3r_known_focal
+../../../.venv/bin/python one_frame_picture.py
+../../../.venv/bin/python score.py
+```
+
+On a fresh copy of the repo, the scores came out the same as mine, and so did one 2-frame run of each method. I haven't
+repeated COLMAP or the longer runs there, and a different machine may give slightly different numbers.
 
 ## Capture and calibration
 

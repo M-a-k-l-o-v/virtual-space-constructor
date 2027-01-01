@@ -12,6 +12,10 @@ __pycache__/
 # Phone captures — personal media, large; scripts recreate the folders
 captures/*
 !captures/.gitkeep
+# ...except the desk video, which P1 and P1.2 need to be rerun
+!captures/videos/
+captures/videos/*
+!captures/videos/video_2026-10-28_162722.mp4
 
 # Model weights (torch.hub downloads them to ~/.cache) and run outputs
 *.pt

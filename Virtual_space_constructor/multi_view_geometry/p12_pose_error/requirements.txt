@@ -6,7 +6,9 @@
 #   git -C .venv/src/dust3r checkout 4c24a6e && git -C .venv/src/dust3r submodule update --init --recursive
 # Run from the repo root, in this order (finished runs are saved and skipped):
 #   run_colmap.py, run_methods.py, run_methods.py dust3r_known_focal, one_frame_picture.py, score.py
-# Needs the desk video and P1's saved MiDaS depths, which are in captures/ and not committed.
+# The desk video is in captures/videos/. My saved outputs, including P1's MiDaS depths (run_methods.py needs those),
+# are in the p1.2-data release: unzip it in the repo root. Full steps are in the main README, under "Rerun P1.2".
+# DUSt3R and VGGT run on the Mac's GPU (DEVICE in run_methods.py).
 numpy==2.2.6
 opencv-python==4.12.0.88
 open3d==0.19.0
