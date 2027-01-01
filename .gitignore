@@ -17,6 +17,9 @@ captures/*
 captures/videos/*
 !captures/videos/video_2026-10-28_162722.mp4
 
+# The saved outputs downloaded from the p1.2-data release
+p12_run_outputs.zip
+
 # Model weights (torch.hub downloads them to ~/.cache) and run outputs
 *.pt
 *.pth

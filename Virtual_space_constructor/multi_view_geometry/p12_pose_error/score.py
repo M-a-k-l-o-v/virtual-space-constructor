@@ -21,7 +21,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from common import (EXTRA, FRAME_COUNTS, METHODS, OUT, P1_CACHE, WINDOW_STARTS, WORK, calibration, frame_path,
-                    held_out_frame, result_path, window_frames)
+                    held_out_frame, result_path, save_frames, window_frames)
 
 MIN_MOVE = 0.03                 # metres
 MIN_MATCHES = 20                # frame pairs with fewer COLMAP matches don't get a duplicate-points score
@@ -192,6 +192,7 @@ def cell(values, digits):
 
 
 def main():
+    save_frames()      # cuts the frames from the video if they are not there yet
     reference_file = np.load(os.path.join(WORK, "colmap", "reference.npz"))
     reference_of = dict(zip(reference_file["frames"], reference_file["poses"]))
     p1 = np.load(P1_CACHE)
