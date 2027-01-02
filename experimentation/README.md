@@ -7,6 +7,9 @@ One note per experiment: the goal, the setup, the numbers and what was learned. 
 - `open_questions.md`: design questions that are not settled, each with the test that would settle it.
 - `glossary_cv_3d_reconstruction.md`: terms.
 
+## reports
+Every report Marv makes, as sent: [reports](reports/README.md).
+
 ## micro probs
 Small tests that answer one question.
 
