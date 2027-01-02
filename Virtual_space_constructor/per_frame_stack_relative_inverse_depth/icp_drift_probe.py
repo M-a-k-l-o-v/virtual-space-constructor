@@ -26,7 +26,7 @@ FRAME_STEP = 10              # same frames as video_reconstruction.py
 ICP_VOXEL = 0.01             # 1 cm points for ICP and fusion: fine enough for 2 cm matching, fast
 ICP_DISTANCE = 0.02          # old prototype's ICP threshold (2 cm)
 KEEP_RADIUS = 1.5            # ignore points > 1.5 m from the board: far, extrapolated depth
-OUT_DIR = os.path.join(PROJECT, "report_notes", "experiments", "data")
+OUT_DIR = os.path.join(PROJECT, "experimentation", "pipeline experiments", "Checkpoint 1", "MIDAS+ICP baseline", "data")
 
 
 def frame_to_camera_cloud(frame):
@@ -98,7 +98,7 @@ def main():
     icp = chain_icp(clouds, reference[0])
     os.makedirs(OUT_DIR, exist_ok=True)
     name = os.path.splitext(os.path.basename(video_path))[0]
-    path_csv = os.path.join(OUT_DIR, f"p1_icp-drift_{name}_poses.csv")
+    path_csv = os.path.join(OUT_DIR, f"{name} icp drift.csv")
     with open(path_csv, "w", newline="") as f:
         out = csv.writer(f)
         out.writerow(["used_frame", "video_frame", "ref_x", "ref_y", "ref_z", "icp_x", "icp_y", "icp_z",

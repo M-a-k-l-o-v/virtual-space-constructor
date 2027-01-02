@@ -25,7 +25,7 @@ import numpy as np
 import open3d as o3d
 from scipy.spatial.transform import Rotation
 
-sys.path.append(os.path.join(os.path.dirname(__file__), "..", "..", "capture"))
+sys.path.append(os.path.join(os.path.dirname(__file__), "..", "..", "capture _calibrations"))
 from camera import PROJECT
 
 FRAME_STEP = 10              # every 10th frame (0.33 s apart), as in video_reconstruction.py
@@ -44,7 +44,7 @@ SWEEP_MOTION = [(0.25, 15), (0.5, 30), (1.0, 60)]              # --sweep: (m/s, 
 BANDS = [(0, .1), (.1, .3), (.3, .6), (.6, .8), (.8, 1.5)]     # distance from the board centre, metres
 NEAR_PAIR, FAR_PAIR = 1, 15                                    # neighbours (0.33 s) vs >= 15 steps (~5 s) apart
 CACHE_DIR = os.path.join(PROJECT, "captures", "cache")
-OUT_DIR = os.path.join(PROJECT, "report_notes", "experiments", "data")
+OUT_DIR = os.path.join(PROJECT, "experimentation", "pipeline experiments", "Checkpoint 1", "MIDAS+ICP baseline", "data")
 
 
 # ── step 1: per-frame depth and board poses (cached) ─────────────────────────
@@ -252,7 +252,7 @@ def path_stats(poses):
 def sweep_row_b(clouds, median_depth, depth_noise, step_seconds, poses_c, board, name):
     # Row B over every (k, v, w) in the grid. Reading off the best one uses the board, so the best row is
     # row B with hindsight it could never have: if even that drifts, the design calls aren't the problem.
-    path = os.path.join(OUT_DIR, f"p1_baseline_{name}_rowB_sweep.csv")
+    path = os.path.join(OUT_DIR, f"{name} icp settings sweep.csv")
     with open(path, "w", newline="") as f:
         out = csv.writer(f)
         out.writerow(["k", "v_m_per_s", "w_deg_per_s", "error_frame10_mm", "error_median_mm", "error_worst_mm",
@@ -275,7 +275,7 @@ def sweep_row_b(clouds, median_depth, depth_noise, step_seconds, poses_c, board,
 def main():
     video_path = sys.argv[1]
     name = os.path.splitext(os.path.basename(video_path))[0]
-    cache_path = os.path.join(CACHE_DIR, f"p1_{name}_step{FRAME_STEP}.npz")
+    cache_path = os.path.join(CACHE_DIR, f"{name} every {FRAME_STEP}th frame.npz")
     if not os.path.exists(cache_path):
         build_cache(video_path, cache_path)
     c = np.load(cache_path)
@@ -301,7 +301,7 @@ def main():
           f"fine {log_b[0][1]*100:.1f} cm, {np.median(stages):.0f} stages per step")
 
     os.makedirs(OUT_DIR, exist_ok=True)
-    with open(os.path.join(OUT_DIR, f"p1_baseline_{name}_poses.csv"), "w", newline="") as f:
+    with open(os.path.join(OUT_DIR, f"{name} three pose sources.csv"), "w", newline="") as f:
         out = csv.writer(f)
         out.writerow(["used_frame", "video_frame", "c_x", "c_y", "c_z", "a_x", "a_y", "a_z", "b_x", "b_y", "b_z",
                       "a_corner_error_mm", "b_corner_error_mm", "a_rotation_error_deg", "b_rotation_error_deg",
@@ -332,7 +332,7 @@ def main():
 
     rows = line_of_sight_gaps(depths, keeps, poses_c, K, board_centre)
     gaps = np.array([r[3] for r in rows]); step_gap = np.array([r[2] for r in rows])
-    with open(os.path.join(OUT_DIR, f"p1_baseline_{name}_rowC_gap.csv"), "w", newline="") as f:
+    with open(os.path.join(OUT_DIR, f"{name} layer gap.csv"), "w", newline="") as f:
         out = csv.writer(f)
         out.writerow(["band_cm", "all_pairs_median_mm", "near_pairs_median_mm", "far_pairs_median_mm",
                       "pairs_with_data", "pnp_noise_bound_mm"])

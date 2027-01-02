@@ -17,12 +17,12 @@ import numpy as np
 import open3d as o3d
 import collections
 
-# iPhone connection and preview window are shared with the capture scripts (capture/camera.py)
-sys.path.append(os.path.join(os.path.dirname(__file__), "..", "..", "capture"))
-from camera import iphone_listed, open_iphone, show, save_photo, capture_path, timestamp, PROJECT
+# iPhone connection and preview window are shared with the capture scripts (capture _calibrations/camera.py)
+sys.path.append(os.path.join(os.path.dirname(__file__), "..", "..", "capture _calibrations"))
+from camera import iphone_listed, open_iphone, show, save_photo, capture_path, PROJECT
 
-# camera intrinsics and checkerboard size, made by capture/calibrate.py
-CALIBRATION_FILE = os.path.join(os.path.dirname(__file__), "..", "..", "capture", "camera_calibration.json")
+# camera intrinsics and checkerboard size, made by capture _calibrations/calibrate.py
+CALIBRATION_FILE = os.path.join(os.path.dirname(__file__), "..", "..", "capture _calibrations", "camera_calibration.json")
 CAMERA_NAME = "iphone14_continuity_1080p"
 
 with open(CALIBRATION_FILE) as f:
@@ -152,8 +152,8 @@ def manual_capture_reconstruction():
     camera = connect_to_iphone()
 
     scene_points = o3d.geometry.PointCloud()
-    session = f"image-recon_midas_{timestamp()}" # names this run's files (convention in capture/camera.py)
-    ply_path = capture_path("ply", f"{session}.ply") # one file per session, rewritten after every capture
+    ply_path = capture_path("ply", "live midas reconstruction.ply") # one file per session, rewritten after every capture
+    session = os.path.splitext(os.path.basename(ply_path))[0] # its photos get the same name
 
     voxel_size = 0.002 # 2 mm: fine enough to see 15.5 mm board squares in a desk-scale scene
     capture_count = 0
@@ -173,13 +173,13 @@ def manual_capture_reconstruction():
             camera = connect_to_iphone()
             continue
 
-        # Show live preview with instructions (same 960x540 window as capture/camera.sh)
+        # Show live preview with instructions (same 960x540 window as capture _calibrations/camera.sh)
         key, window_closed = show(frame, f"Captures: {capture_count}    SPACE = capture    ESC = done")
 
         # Spacebar pressed - capture!
         if key == 32:  # Spacebar
             print(f"\n[Capture {capture_count + 1}] Processing...")
-            save_photo(frame, f"{session}_capture{capture_count + 1:02d}.jpg") # keep the raw frame, even if this capture gets skipped
+            save_photo(frame, f"{session} capture {capture_count + 1}.jpg") # keep the raw frame, even if this capture gets skipped
                 
             if frame.shape[:2] != (camera_calibration["height"], camera_calibration["width"]):
                 print(f"  Camera gives {frame.shape[1]}x{frame.shape[0]}, but the calibration is for "

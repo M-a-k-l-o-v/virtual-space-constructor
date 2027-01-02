@@ -1,6 +1,6 @@
 # Virtual Space Constructor — Media Pipeline Methods Summary
 
-**Project**: this repo (`open3d_world_recon_and_action_sim`), folders `capture/` and `Virtual_space_constructor/` (one subfolder per approach: `per_frame_stack_relative_inverse_depth/`, `multi_view_geometry/`).
+**Project**: this repo (`vsc`), folders `capture _calibrations/` and `Virtual_space_constructor/` (one subfolder per approach: `per_frame_stack_relative_inverse_depth/`, `multi_view_geometry/`).
 **Status**: active. Checkpoint 1 (Renderer). P1 (MiDaS pose drift) finished 23 Nov 2026; P2 (multi-view geometry: VGGT vs COLMAP) under way.
 **Purpose of this file**: reference summary of the capture, encoding, compression, format-conversion, geometry and playback methods in the pipeline: for portfolio / interview review, and as a map of what each script does.
 
@@ -15,13 +15,13 @@
 ```
    ┌──────────────────────────────────────┐
    │ iPhone 14 via Continuity Camera      │  macOS shows the phone as a webcam: 1920x1080, 30 fps, BGR uint8
-   │ (capture/camera.py)                  │  phone found via ffmpeg's device list; OpenCV picks the 1080p camera
+   │ (capture _calibrations/camera.py)    │  phone found via ffmpeg's device list; OpenCV picks the 1080p camera
    └────────┬─────────────────────────────┘
             │  live (image_reconstructor.py)      or      recorded .mp4 (camera.sh → R) → video scripts
             ▼
    ┌──────────────────────────────────────┐
    │ Undistort with the calibrated camera │  cv2.undistort(frame, K, dist) — after this the pinhole model
-   │ (capture/camera_calibration.json)    │  holds exactly, so everything downstream uses zero distortion
+   │ (camera_calibration.json)            │  holds exactly, so everything downstream uses zero distortion
    └────────┬─────────────────────────────┘
             ▼
    ┌──────────────────────────────────────┐
@@ -63,8 +63,8 @@ Two experiment scripts sit beside this pipeline (sections 8–9): `p1_baseline_e
 
 | Script | What it does |
 | --- | --- |
-| `capture/camera.sh` → `camera.py` | Live iPhone view; SPACE = photo, R = record; waits for and reconnects to the phone |
-| `capture/calibrate.py` | Camera matrix K and lens distortion from a checkerboard video |
+| `capture _calibrations/camera.sh` → `camera.py` | Live iPhone view; SPACE = photo, R = record; waits for and reconnects to the phone |
+| `capture _calibrations/calibrate.py` | Camera matrix K and lens distortion from a checkerboard video |
 | `per_frame_stack_relative_inverse_depth/Main.py` → `image_reconstructor.py` | Live capture-by-capture point cloud (SPACE per capture) |
 | `per_frame_stack_relative_inverse_depth/video_reconstruction.py` | One point cloud from a whole video, board poses only |
 | `per_frame_stack_relative_inverse_depth/icp_drift_probe.py` | Chained ICP (old settings) vs board poses |
@@ -167,7 +167,7 @@ No audio pipeline at all.
 - The .ply is saved **before** anything renders, so a crash, Ctrl+C or lost phone can't lose work
 
 ### 7.4 Experiment outputs
-- Figures as PNG and numbers as CSV in `report_notes/experiments/` (`figures/`, `data/`)
+- Figures as PNG and numbers as CSV in `experimentation/` (`figures/`, `data/`)
 
 ---
 
@@ -175,7 +175,7 @@ No audio pipeline at all.
 
 The technical core, and where most of the original bugs were.
 
-### 8.1 Camera calibration (`capture/calibrate.py`)
+### 8.1 Camera calibration (`capture _calibrations/calibrate.py`)
 - Checkerboard video (9x6 inner corners, 15.5 mm squares) → `cv2.calibrateCamera` → K (fx, fy, cx, cy) and distortion
 - Frames the first fit misses by more than 1 px (blur, mid-motion) are dropped and the fit redone
 - Current: attempt C on a tripod, **0.436 px** RMS error, fx = fy = 2235.6 px, simple lens model (k1, k2 only), 429 frames. Stored per camera name in `camera_calibration.json`; valid only at 1920x1080
@@ -234,7 +234,7 @@ Result (23 Nov): matches OpenCV when the camera moves 10–30 cm (rotation 0.3�
 | BGR uint8 numpy 1920x1080 | Camera output, video decode |
 | H.264 .mp4 | `captures/videos/` |
 | JPEG | `captures/photos/` |
-| JSON | `capture/camera_calibration.json` (K, distortion, board, provenance) |
+| JSON | `capture _calibrations/camera_calibration.json` (K, distortion, board, provenance) |
 | RGB float32 numpy / normalised torch tensor | MiDaS input |
 | Inverse-depth / depth float32 numpy | MiDaS output, metric depth |
 | 4x4 float64 transforms | Camera poses (OpenCV convention: x right, y down, z forward; metres) |
@@ -242,9 +242,9 @@ Result (23 Nov): matches OpenCV when the camera moves 10–30 cm (rotation 0.3�
 | Open3D PointCloud | Scene representation |
 | .ply | `captures/ply/` |
 | .npz (compressed NumPy) | P1 cache in `captures/cache/` |
-| CSV, PNG | Experiment data and figures in `report_notes/experiments/` |
+| CSV, PNG | Experiment data and figures in `experimentation/` |
 
-**File names**: `<what>_<method>_<date_time>[_<detail>]`, e.g. `video_2026-10-28_162722.mp4`, `video-recon_midas_<time>_from-<video>.ply` (convention in `capture/camera.py`). `captures/` is gitignored (personal media, large).
+**File names**: plain words for what the file is, no dates or times, e.g. `desk video.mp4`, `desk video midas.ply` (convention in `capture _calibrations/camera.py`). `captures/` is gitignored (personal media, large).
 
 ---
 

@@ -16,7 +16,7 @@ from score import NAMES, RENDER_H, RENDER_W, render, run_colours
 
 FRAME = 420
 TURN = 35
-FIGURE = os.path.join(PROJECT, "report_notes", "experiments", "figures", "2026-12-29_p12_one-frame.png")
+FIGURE = os.path.join(PROJECT, "experimentation", "pipeline experiments", "Checkpoint 1", " feed forward sparse cloud", "figures", "one frame.png")
 
 
 def turned_view(points, depth):

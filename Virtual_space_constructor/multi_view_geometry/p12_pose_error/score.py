@@ -224,7 +224,7 @@ def main():
 
     os.makedirs(OUT, exist_ok=True)
     columns = list(max(rows, key=len))
-    with open(os.path.join(OUT, "p12_pose-error_per-window.csv"), "w", newline="") as f:
+    with open(os.path.join(OUT, "pose error per window.csv"), "w", newline="") as f:
         out = csv.DictWriter(f, columns)
         out.writeheader()
         out.writerows([{k: round(v, 4) if isinstance(v, float) else v for k, v in r.items()} for r in rows])

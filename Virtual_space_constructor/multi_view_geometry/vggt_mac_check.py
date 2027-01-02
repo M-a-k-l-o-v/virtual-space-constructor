@@ -19,7 +19,7 @@
 # Needs the P1 cache: run ../per_frame_stack_relative_inverse_depth/p1_baseline_experiment.py on the video first.
 # Run from this folder:   ../live3d_env/bin/python vggt_mac_check.py [frame counts, e.g. 40 48]
 # Each run in one process leaves cached GPU memory behind, so test the limit in a fresh process.
-# Every successful run saves its point cloud to captures/ply/ (video-recon_vggt_<time>_from-<video>_<N>-frames.ply).
+# Every successful run saves its point cloud to captures/ply/ (<video> vggt <N> frames.ply).
 
 import csv
 import os
@@ -39,14 +39,14 @@ from vggt.utils.load_fn import load_and_preprocess_images
 from vggt.utils.geometry import unproject_depth_map_to_point_map
 from vggt.utils.pose_enc import pose_encoding_to_extri_intri
 
-sys.path.append(os.path.join(os.path.dirname(__file__), "..", "..", "capture"))
-from camera import PROJECT, capture_path, timestamp
+sys.path.append(os.path.join(os.path.dirname(__file__), "..", "..", "capture _calibrations"))
+from camera import PROJECT, capture_path
 
-VIDEO = os.path.join(PROJECT, "captures", "videos", "video_2026-10-28_162722.mp4")
-CACHE = os.path.join(PROJECT, "captures", "cache", "p1_video_2026-10-28_162722_step10.npz")
-FRAME_DIR = os.path.join(PROJECT, "captures", "frames", "video_2026-10-28_162722_step10")
-OUT_CSV = os.path.join(PROJECT, "report_notes", "experiments", "data", "vggt_mac-check_m1-16gb.csv")
-CALIBRATION = os.path.join(PROJECT, "capture", "camera_calibration.json")
+VIDEO = os.path.join(PROJECT, "captures", "videos", "desk video.mp4")
+CACHE = os.path.join(PROJECT, "captures", "cache", "desk video every 10th frame.npz")
+FRAME_DIR = os.path.join(PROJECT, "captures", "frames", "desk video every 10th frame")
+OUT_CSV = os.path.join(PROJECT, "experimentation", "micro probs", "data", "vggt on the mac.csv")
+CALIBRATION = os.path.join(PROJECT, "capture _calibrations", "camera_calibration.json")
 
 FRAME_COUNTS = [2, 4, 8, 16, 24, 32, 40, 56]
 STOP_AFTER_SECONDS = 600     # don't try bigger N once a run takes this long
@@ -189,7 +189,7 @@ def main():
                 torch.mps.empty_cache()
                 continue
             video_name = os.path.splitext(os.path.basename(VIDEO))[0]
-            ply_path = capture_path("ply", f"video-recon_vggt_{timestamp()}_from-{video_name}_{n}-frames.ply")
+            ply_path = capture_path("ply", f"{video_name} vggt {n} frames.ply")
             o3d.io.write_point_cloud(ply_path, cloud)            # saved before anything else can fail
             print(f"  saved {len(cloud.points):,} points to {os.path.relpath(ply_path, PROJECT)}")
             rot, rot90, direction = pose_errors(cfw, board_cfw[pick])

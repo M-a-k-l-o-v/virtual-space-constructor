@@ -14,7 +14,7 @@ VSC turns phone video of a real space into something you can poke, in three stag
 
 **One trained artifact per stage, each consumed by the next one:** the object completion model (1) makes partial objects whole, the material model (2) gives them physics, and the embodied actor (3) is trained in the worlds that result. The scene models, completion and materials, are the centrepiece. The simulated scene is the main result.
 
-**Sources:** the project's checkpoint track and decision log, the P1 write-up and experiment notes in `report_notes/`, and the research reading list (probes P1–P8).
+**Sources:** the project's checkpoint track and decision log, the P1 write-up and experiment notes in `experimentation/`, and the research reading list (probes P1–P8).
 
 ## Stage 1: Renderer
 
@@ -25,7 +25,7 @@ Stage 1 is done when a phone video becomes **one metric 3D scene** whose objects
 | ID | The system must | Acceptance check | Probe |
 | --- | --- | --- | --- |
 | FR1.1 | Capture video of a space with an iPhone 14 and save it unchanged to `captures/` | A recorded video plays back at its full frame count, with no Continuity re-crops (scans use Camera-app video) | done |
-| FR1.2 | Calibrate the camera (K and distortion) from a checkerboard video | `capture/camera_calibration.json` written; reprojection RMS under 0.5 px (calibration C: 0.436 px) | done |
+| FR1.2 | Calibrate the camera (K and distortion) from a checkerboard video | `capture _calibrations/camera_calibration.json` written; reprojection RMS under 0.5 px (calibration C: 0.436 px) | done |
 | FR1.3 | Estimate a camera pose for every frame using a VGGT-class model, run as a frozen tool (correct only up to an overall scale) | A pose for each of the 56 desk-video frames, written in the OpenCV convention | P2 |
 | FR1.4 | Produce reference poses with classic SfM (COLMAP) to compare against | COLMAP registers at least 90% of the frames *(proposed)*; sparse cloud saved | P2 |
 | FR1.5 | Put the scene in metres. Physics needs real size: at 2× scale, things fall √2× too slowly and weigh 8× too much | Scale taken from the board's 15.5 mm squares by a Sim(3) (Umeyama) fit; board corners land within the stated error | P2 |
@@ -116,7 +116,7 @@ Every stage follows the same rules for how code gets built, written and publishe
 | NFR0.1 | **Order:** a stage starts only after the one before it passes its checks (1 → 2 → 3) | Probe status in the checkpoint track |
 | NFR0.2 | **From scratch first:** a plain NumPy version first, then the library, then a comparison of the two (the P2 two-view SfM did this) | Both versions committed |
 | NFR0.3 | **Readable code:** each file opens with what it computes; comments say *why*; small functions; no unused code or speculative options | Code review |
-| NFR0.4 | **Done means published:** the question and its answer, one figure or table with real numbers, how to reproduce it (commands, seed, hardware), and the caveats | Public write-up in `report_notes/` |
+| NFR0.4 | **Done means published:** the question and its answer, one figure or table with real numbers, how to reproduce it (commands, seed, hardware), and the caveats | Public write-up in `experimentation/` |
 | NFR0.5 | **Reproducible:** every number traces back to a script, a capture and a commit | Experiment note per run |
 | NFR0.6 | **Trained models are VSC's own:** pretrained models are frozen tools or starting points, never the thing claimed | Each write-up says what was trained and what was run |
 | NFR0.7 | **Each trained artifact earns its place:** it's built only if the next stage consumes it; three models means three training pipelines | The consuming stage is named before training starts |

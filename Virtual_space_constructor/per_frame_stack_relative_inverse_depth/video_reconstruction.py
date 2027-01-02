@@ -5,7 +5,7 @@
 # placed in the board's frame and all frames are stacked. No ICP — the board poses alone line frames
 # up, so any doubling/thickness you see is MiDaS's depth disagreeing between frames.
 #
-# Uses the newest video in captures/videos/ (record one with: bash capture/camera.sh, then R).
+# Uses the newest video in captures/videos/ (record one with: bash "capture _calibrations/camera.sh", then R).
 # Run from this folder:   ../live3d_env/bin/python video_reconstruction.py
 
 import glob
@@ -17,7 +17,7 @@ import open3d as o3d
 
 from image_reconstructor import (K, dist_coeffs, find_board_pose, get_inverse_depth, fit_scale_and_shift,
                                    inverse_depth_to_metric, depth_to_3d_points_with_color, camera_to_board)
-from camera import capture_path, timestamp, PROJECT
+from camera import capture_path, PROJECT
 
 FRAME_STEP = 10          # every 10th frame = 3 per second at 30 fps; neighbouring frames add little
 VOXEL_SIZE = 0.002       # 2 mm, as in Main.py
@@ -57,8 +57,8 @@ def main():
     print(f"Video: {os.path.relpath(video_path, PROJECT)} ({total} frames), using every {FRAME_STEP}th")
 
     scene = o3d.geometry.PointCloud()
-    video_name = os.path.splitext(os.path.basename(video_path))[0].replace(" ", "-")
-    ply_path = capture_path("ply", f"video-recon_midas_{timestamp()}_from-{video_name}.ply")  # rewritten after every frame
+    video_name = os.path.splitext(os.path.basename(video_path))[0]
+    ply_path = capture_path("ply", f"{video_name} midas.ply")  # rewritten after every frame
     used = skipped = 0
     for index in range(total):
         ok, frame = video.read()

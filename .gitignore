@@ -15,7 +15,7 @@ captures/*
 # ...except the desk video, which P1 and P1.2 need to be rerun
 !captures/videos/
 captures/videos/*
-!captures/videos/video_2026-10-28_162722.mp4
+!captures/videos/desk video.mp4
 
 # The saved outputs downloaded from the p1.2-data release
 p12_run_outputs.zip
@@ -32,4 +32,4 @@ scanned_scene.ply
 
 # Private working notes (kept locally, not published)
 agent.md
-report_notes/_v1_heavy_draft.md
+experimentation/first draft of agent rules.md
