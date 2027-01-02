@@ -5,8 +5,8 @@
 # placed in the board's frame and all frames are stacked. No ICP — the board poses alone line frames
 # up, so any doubling/thickness you see is MiDaS's depth disagreeing between frames.
 #
-# Uses the newest video in captures/videos/ (record one with: bash "capture _calibrations/camera.sh", then R).
-# Run from this folder:   ../live3d_env/bin/python video_reconstruction.py
+# Uses the newest video in captures/videos/ (record one with: bash "capture calibrations/camera.sh", then R).
+# Run from the vsc folder:   .live3d_env/bin/python "experimentation/pipeline experiments/Checkpoint 1/MIDAS+ICP baseline/code/video_reconstruction.py"
 
 import glob
 import os
@@ -58,7 +58,7 @@ def main():
 
     scene = o3d.geometry.PointCloud()
     video_name = os.path.splitext(os.path.basename(video_path))[0]
-    ply_path = capture_path("ply", f"{video_name} midas.ply")  # rewritten after every frame
+    ply_path = capture_path("3d results", f"{video_name} midas.ply")  # rewritten after every frame
     used = skipped = 0
     for index in range(total):
         ok, frame = video.read()
@@ -87,4 +87,4 @@ if __name__ == "__main__":
     try:
         main()
     except KeyboardInterrupt:
-        print("\nStopped with Ctrl+C — frames done so far are saved in captures/ply/")
+        print("\nStopped with Ctrl+C — frames done so far are saved in captures/3d results/")

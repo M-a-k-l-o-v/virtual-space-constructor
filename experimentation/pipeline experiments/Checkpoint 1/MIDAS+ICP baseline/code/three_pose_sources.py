@@ -1,4 +1,4 @@
-# p1_baseline_experiment.py — P1: is per-frame depth + ICP stacking the wrong approach?
+# three_pose_sources.py — P1: is per-frame depth + ICP stacking the wrong approach?
 #
 # Three pose sources over the SAME per-frame MiDaS clouds:
 #   Row A  old ICP — fixed 2 cm search, starts from "no movement", point-to-point (the prototype as built).
@@ -12,7 +12,7 @@
 #              PnP pose noise (from every video frame) is reported next to it, since pose noise can fake a gap.
 #   Sanity     held-out corners (not used in the depth fit). Secondary: camera path, desk thickness.
 #
-# Run from this folder:   ../live3d_env/bin/python p1_baseline_experiment.py ../../captures/videos/<video>.mp4
+# Run from the vsc folder:   .live3d_env/bin/python "experimentation/pipeline experiments/Checkpoint 1/MIDAS+ICP baseline/code/three_pose_sources.py" captures/videos/<video>.mp4
 # Add --sweep to rerun row B over a grid of its design calls (k, v, w) instead.
 # Step 1 (MiDaS, slow) is cached in captures/cache/; later runs skip it.
 
@@ -25,7 +25,7 @@ import numpy as np
 import open3d as o3d
 from scipy.spatial.transform import Rotation
 
-sys.path.append(os.path.join(os.path.dirname(__file__), "..", "..", "capture _calibrations"))
+sys.path.append(os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "..", "capture calibrations"))
 from camera import PROJECT
 
 FRAME_STEP = 10              # every 10th frame (0.33 s apart), as in video_reconstruction.py

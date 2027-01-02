@@ -2,11 +2,11 @@
 
 Turn video of a real space into something you can poke: a 3D reconstruction, then a physics
 simulation of it, then actors inside it. Checkpoints in order: **1 reconstruct → 2 simulate → 3 actors**.
-Currently on checkpoint 1. What each stage must do: [REQUIREMENTS.md](REQUIREMENTS.md).
+Currently on checkpoint 1. What each stage must do: [project requirements](project%20requirements.md).
 
 ## Latest result: solving frames together fixes most of the pose error
 
-![A frame no method was shown, next to the same view re-created by MiDaS + ICP, DUSt3R and VGGT. MiDaS + ICP doubles and blurs the notebook and checkerboard at 6 frames; DUSt3R looks zoomed in; VGGT is sharp and close to the photo](experimentation/pipeline%20experiments/Checkpoint%201/%20feed%20forward%20sparse%20cloud/figures/recreated%20frame.png)
+![A frame no method was shown, next to the same view re-created by MiDaS + ICP, DUSt3R and VGGT. MiDaS + ICP doubles and blurs the notebook and checkerboard at 6 frames; DUSt3R looks zoomed in; VGGT is sharp and close to the photo](experimentation/pipeline%20experiments/Checkpoint%201/feed%20forward%20sparse%20cloud/figures/recreated%20frame.png)
 
 *Top left of each group: a real photo that no method was given. The other three: the same view re-created from
 each method's point cloud. Pink is where no points landed.*
@@ -26,9 +26,9 @@ their camera poses were, with COLMAP on the whole clip as the reference. At 6 fr
   given my calibration, its direction error drops from 13.9° to 5.5°. That rests on one extra run.
 - **Limits:** one scene, one video, and 6 frames is short for drift. More scenes and longer runs come next.
 
-[Full numbers, checks and caveats](experimentation/pipeline%20experiments/Checkpoint%201/%20feed%20forward%20sparse%20cloud/pose%20error%20of%20MIDAS,%20DUSt3R%20and%20VGGT.md) ·
-[Experiment write-up (Word)](experimentation/pipeline%20experiments/Checkpoint%201/%20feed%20forward%20sparse%20cloud/pose%20error%20experiment%20with%20results.docx) ·
-[Code](Virtual_space_constructor/multi_view_geometry/p12_pose_error/)
+[Full numbers, checks and caveats](experimentation/pipeline%20experiments/Checkpoint%201/feed%20forward%20sparse%20cloud/pose%20error%20of%20MIDAS,%20DUSt3R%20and%20VGGT.md) ·
+[Experiment write-up (Word)](experimentation/pipeline%20experiments/Checkpoint%201/feed%20forward%20sparse%20cloud/pose%20error%20experiment%20with%20results.docx) ·
+[Code](VSC%20product%20body/multi_view_geometry/pose_error/)
 
 ## Before that: per-frame depth can't be stacked into one surface
 
@@ -56,21 +56,23 @@ A fuller map is in [MAP.md](MAP.md).
 
 | Folder | What's in it |
 | --- | --- |
-| `capture _calibrations/` | iPhone capture scripts (Continuity Camera + ffmpeg), checkerboard, camera calibration |
+| `capture calibrations/` | iPhone capture scripts (Continuity Camera + ffmpeg), checkerboard, camera calibration |
 | `captures/` | Photos and videos the scripts save. Only the desk video used in P1 and P1.2 is committed |
-| `Virtual_space_constructor/` | Code, one folder per approach: `per_frame_stack_relative_inverse_depth/` (the old MiDaS + ICP prototype, P1) and `multi_view_geometry/` (P1.2 pose error test, P2 two-view SfM, VGGT). Shared env `live3d_env/`; P1.2 has its own (see its `requirements.txt`) |
-| `Artifacts/` | Sketch board and past results (large files via Git LFS) |
-| `experimentation/` | Experiment notes, figures and data: `micro probs/` (small single-question tests), `ml experimentation/` (model training) and `pipeline experiments/` (one folder per checkpoint) |
+| `VSC product body/` | The product's code. So far `multi_view_geometry/`: camera pose (the P1.2 pose error test, two-view SfM, VGGT) |
+| `Cloud Artifacts/` | Sketch board (PDF, in Git LFS) |
+| `handovers/` | Half a page per finished piece of work: decided, changed, next |
+| `experimentation/` | Experiment notes, figures and data: `micro probs/` (small single-question tests), `ml experimentation/` (model training) and `pipeline experiments/` (one folder per checkpoint, with the old MiDaS + ICP prototype's code in its own experiment folder) |
 
 ## Setup (macOS, Python 3.11)
 
 ```bash
-git lfs install                      # once per machine; Artifacts/ uses LFS
+git lfs install                      # once per machine; the PDF and .ply files use LFS
 brew install ffmpeg
-python3.11 -m venv Virtual_space_constructor/live3d_env
-Virtual_space_constructor/live3d_env/bin/pip install -r requirements.txt
+python3.11 -m venv .live3d_env
+.live3d_env/bin/pip install -r requirements.txt
 ```
 
+`.live3d_env` runs capture, calibration and the prototype. P1.2 uses a separate `.venv` (below).
 The first run downloads the MiDaS weights (~1.5 GB) into `~/.cache/torch/hub`.
 
 ## Rerun P1.2
@@ -81,7 +83,7 @@ It needs Python 3.11 and an Apple Silicon Mac; I ran it on an M1 with 16 GB. Fro
 
 ```bash
 python3.11 -m venv .venv
-.venv/bin/pip install -r Virtual_space_constructor/multi_view_geometry/p12_pose_error/requirements.txt
+.venv/bin/pip install -r "VSC product body/multi_view_geometry/pose_error/requirements.txt"
 .venv/bin/pip install --no-deps "vggt @ git+https://github.com/facebookresearch/vggt.git@a288dd0"
 git clone --recursive https://github.com/naver/dust3r .venv/src/dust3r
 git -C .venv/src/dust3r checkout 4c24a6e && git -C .venv/src/dust3r submodule update --init --recursive
@@ -93,7 +95,7 @@ mv captures/cache/p1_video_2026-10-28_162722_step10.npz "captures/cache/desk vid
 **Check my scores** from the saved outputs (under a minute). This rewrites `pose error per window.csv`:
 
 ```bash
-.venv/bin/python Virtual_space_constructor/multi_view_geometry/p12_pose_error/score.py
+.venv/bin/python "VSC product body/multi_view_geometry/pose_error/score.py"
 ```
 
 **Rerun everything from the video** (under an hour on my Mac, plus the model downloads). Finished runs are skipped, so
@@ -101,7 +103,7 @@ move mine away first. Keep `captures/cache/desk video every 10th frame.npz`, whi
 
 ```bash
 mv captures/cache/p12 captures/cache/p12_saved
-cd Virtual_space_constructor/multi_view_geometry/p12_pose_error
+cd "VSC product body/multi_view_geometry/pose_error"
 ../../../.venv/bin/python run_colmap.py
 ../../../.venv/bin/python run_methods.py
 ../../../.venv/bin/python run_methods.py dust3r_known_focal
@@ -115,25 +117,25 @@ repeated COLMAP or the longer runs there, and a different machine may give sligh
 ## Capture and calibration
 
 ```bash
-bash "capture _calibrations/camera.sh"        # live iPhone view: SPACE = photo, R = start/stop recording, Q = quit
+bash "capture calibrations/camera.sh"        # live iPhone view: SPACE = photo, R = start/stop recording, Q = quit
 ```
 
-Calibrate once per camera stream: print `capture _calibrations/checkerboard.png`, measure one square in mm, and
+Calibrate once per camera stream: print `capture calibrations/checkerboard.png`, measure one square in mm, and
 tape it to something flat. Put the phone on a tripod in landscape and leave it still. Record ~60 s
 (R in the camera view) while you move and tilt the board in front of it, into every part of the frame.
-Set `CALIBRATION_VIDEO` and `SQUARE_SIZE_MM` at the top of `capture _calibrations/calibrate.py`, then:
+Set `CALIBRATION_VIDEO` and `SQUARE_SIZE_MM` at the top of `capture calibrations/calibrate.py`, then:
 
 ```bash
-Virtual_space_constructor/live3d_env/bin/python "capture _calibrations/calibrate.py"
+.live3d_env/bin/python "capture calibrations/calibrate.py"
 ```
 
-This writes `capture _calibrations/camera_calibration.json` (intrinsics K, distortion, board size), which the
+This writes `capture calibrations/camera_calibration.json` (intrinsics K, distortion, board size), which the
 prototype reads.
 
 ## Prototype
 
 ```bash
-cd Virtual_space_constructor/per_frame_stack_relative_inverse_depth && ../live3d_env/bin/python Main.py
+.live3d_env/bin/python "experimentation/pipeline experiments/Checkpoint 1/MIDAS+ICP baseline/code/Main.py"
 ```
 
-Keep the checkerboard in view; SPACE captures (each raw frame is saved to `captures/photos/`), ESC saves the point cloud to `captures/ply/`.
+Keep the checkerboard in view; SPACE captures (each raw frame is saved to `captures/photos/`), ESC saves the point cloud to `captures/3d results/`.

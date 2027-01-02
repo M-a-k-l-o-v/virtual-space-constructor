@@ -6,12 +6,12 @@ OpenCV finds the board's 9x6 inner corners in many frames; because the board is
 known to be flat with equal squares, the only camera that explains where all
 those corners land in every frame is the true one, which calibrateCamera solves for.
 
-The result is saved under a name in capture _calibrations/camera_calibration.json, so each
+The result is saved under a name in capture calibrations/camera_calibration.json, so each
 camera stream (Continuity 1080p now, Camera-app video later) gets its own entry.
 A calibration is only valid for the resolution it was made at.
 
 Usage:
-    bash "capture _calibrations/camera.sh"        # R, then ~30 s: move the phone around the board, tilt it, fill the corners of the frame; R to stop
+    bash "capture calibrations/camera.sh"        # R, then ~30 s: move the phone around the board, tilt it, fill the corners of the frame; R to stop
     set CALIBRATION_VIDEO and SQUARE_SIZE_MM below, then run this file (e.g. the run button)
 
 SQUARE_SIZE_MM is the side of one printed/displayed square in millimetres (measure it with a ruler).
@@ -25,7 +25,7 @@ import sys
 import cv2
 import numpy as np
 
-INNER_CORNERS = (9, 6)       # matches capture _calibrations/checkerboard.png (10x7 squares)
+INNER_CORNERS = (9, 6)       # matches capture calibrations/checkerboard.png (10x7 squares)
 MAX_FRAME_ERROR_PX = 1.0     # frames the first fit misses by more than this (blur, mid-motion) are dropped
 CALIBRATION_FILE = os.path.join(os.path.dirname(__file__), "camera_calibration.json")
 CALIBRATION_VIDEO = os.path.join(os.path.dirname(__file__), "..", "captures", "videos", "tripod calibration video.mp4")
@@ -72,7 +72,7 @@ def save(name, entry, square_size_m):
             data = json.load(f)
     data["convention"] = "OpenCV pinhole: x right, y down, z forward; pixels for K, metres for the board"
     data["board"] = {"inner_corners": list(INNER_CORNERS), "square_size_m": square_size_m,
-                     "image": "capture _calibrations/checkerboard.png"}
+                     "image": "capture calibrations/checkerboard.png"}
     data.setdefault("cameras", {})[name] = entry
     with open(CALIBRATION_FILE, "w") as f:
         json.dump(data, f, indent=2)

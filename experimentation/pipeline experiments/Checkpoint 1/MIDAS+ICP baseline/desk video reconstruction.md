@@ -2,7 +2,7 @@
 
 **Goal:** stack many MiDaS frames from one video and see (a) how much more of each object fills in, and (b) how well frames agree with each other.
 **Data:** `captures/videos/desk video.mp4` — 19.8 s, 593 frames, hand-held, walking a ~90° arc around the desk, board flat on the desk and in view throughout.
-**Output:** a point cloud in `captures/ply/` (no longer on the Mac)
+**Output:** a point cloud in `captures/3d results/` (no longer on the Mac)
 **Setup:** every 10th frame; board pose + per-frame scale/shift fit; **no ICP**. K from calibration attempt B (weak); 15.5 mm board; 2 mm voxels.
 
 ## Numbers

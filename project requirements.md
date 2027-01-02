@@ -25,7 +25,7 @@ Stage 1 is done when a phone video becomes **one metric 3D scene** whose objects
 | ID | The system must | Acceptance check | Probe |
 | --- | --- | --- | --- |
 | FR1.1 | Capture video of a space with an iPhone 14 and save it unchanged to `captures/` | A recorded video plays back at its full frame count, with no Continuity re-crops (scans use Camera-app video) | done |
-| FR1.2 | Calibrate the camera (K and distortion) from a checkerboard video | `capture _calibrations/camera_calibration.json` written; reprojection RMS under 0.5 px (calibration C: 0.436 px) | done |
+| FR1.2 | Calibrate the camera (K and distortion) from a checkerboard video | `capture calibrations/camera_calibration.json` written; reprojection RMS under 0.5 px (calibration C: 0.436 px) | done |
 | FR1.3 | Estimate a camera pose for every frame using a VGGT-class model, run as a frozen tool (correct only up to an overall scale) | A pose for each of the 56 desk-video frames, written in the OpenCV convention | P2 |
 | FR1.4 | Produce reference poses with classic SfM (COLMAP) to compare against | COLMAP registers at least 90% of the frames *(proposed)*; sparse cloud saved | P2 |
 | FR1.5 | Put the scene in metres. Physics needs real size: at 2× scale, things fall √2× too slowly and weigh 8× too much | Scale taken from the board's 15.5 mm squares by a Sim(3) (Umeyama) fit; board corners land within the stated error | P2 |

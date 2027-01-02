@@ -5,7 +5,7 @@
 #   2 COLMAP again, free to find the focal length and lens distortion itself, and the same comparison with that lens
 #   3 is the board flat? Its corners triangulated from COLMAP's poses
 # Needs the p1.2-data release unzipped in the repo root. About 2 min the first time, then seconds.
-# Run:   .venv/bin/python Virtual_space_constructor/multi_view_geometry/p12_pose_error/board_accuracy.py
+# Run:   .venv/bin/python "VSC product body/multi_view_geometry/pose_error/board_accuracy.py"
 
 import json
 import os

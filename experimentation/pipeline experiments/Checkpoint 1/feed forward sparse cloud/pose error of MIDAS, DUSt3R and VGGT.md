@@ -2,7 +2,7 @@
 
 **Aim:** on the same 2, 4 and 6 frames, how much pose error does each method leave, and does it grow?
 **Data:** desk video 1, six windows, calibration C. **Reference:** COLMAP on all 119 frames (every 5th), 300 s.
-**Code:** `Virtual_space_constructor/multi_view_geometry/p12_pose_error/` (`run_colmap.py`, `run_methods.py`, `score.py`, `one_frame_picture.py`).
+**Code:** `VSC product body/multi_view_geometry/pose_error/` (`run_colmap.py`, `run_methods.py`, `score.py`, `one_frame_picture.py`).
 **Data file:** `data/pose error per window.csv`. Slow outputs are cached in `captures/cache/p12/` and shared in the [p1.2-data release](https://github.com/M-a-k-l-o-v/virtual-space-constructor/releases/tag/p1.2-data); how to rerun it is in the main README.
 **Versions:** DUSt3R commit `4c24a6e` (`DUSt3R_ViTLarge_BaseDecoder_512_dpt`), VGGT `a288dd0`, pycolmap 4.2.1, in a separate `.venv` (setup: `requirements.txt` in the code folder).
 **Status of the design's dagger choices:** run at their defaults, not yet confirmed by me.

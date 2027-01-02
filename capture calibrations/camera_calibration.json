@@ -6,7 +6,7 @@
       6
     ],
     "square_size_m": 0.0155,
-    "image": "capture _calibrations/checkerboard.png"
+    "image": "capture calibrations/checkerboard.png"
   },
   "cameras": {
     "iphone14_continuity_1080p": {

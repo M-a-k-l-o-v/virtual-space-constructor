@@ -1,5 +1,5 @@
 # Python environments (rebuild from requirements.txt)
-live3d_env/
+.live3d_env/
 .venv/
 venv/
 __pycache__/

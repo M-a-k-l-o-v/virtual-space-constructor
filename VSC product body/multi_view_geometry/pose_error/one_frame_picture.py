@@ -2,7 +2,7 @@
 #
 # One camera has no pose error to score, so this is a picture only. Each cloud is shown from the camera's own
 # view and then turned 35 degrees around the middle of the scene. DUSt3R needs two images, so it gets the same one twice.
-# Run:   .venv/bin/python Virtual_space_constructor/multi_view_geometry/p12_pose_error/one_frame_picture.py
+# Run:   .venv/bin/python "VSC product body/multi_view_geometry/pose_error/one_frame_picture.py"
 
 import os
 
@@ -16,7 +16,7 @@ from score import NAMES, RENDER_H, RENDER_W, render, run_colours
 
 FRAME = 420
 TURN = 35
-FIGURE = os.path.join(PROJECT, "experimentation", "pipeline experiments", "Checkpoint 1", " feed forward sparse cloud", "figures", "one frame.png")
+FIGURE = os.path.join(PROJECT, "experimentation", "pipeline experiments", "Checkpoint 1", "feed forward sparse cloud", "figures", "one frame.png")
 
 
 def turned_view(points, depth):

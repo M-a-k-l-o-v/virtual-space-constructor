@@ -2,7 +2,7 @@
 
 **Aim:** is per-frame depth + ICP stacking the wrong approach, even at its fairest?
 **Data:** desk video 1 (`desk video.mp4`), every 10th frame → **56 frames**, 0.33 s apart. Median depth 1.2 m.
-**Code:** `Virtual_space_constructor/per_frame_stack_relative_inverse_depth/p1_baseline_experiment.py`. Calibration **C** (tripod, 0.44 px). Design: [flowchart](figures/experiment%20design.png).
+**Code:** `experimentation/pipeline experiments/Checkpoint 1/MIDAS+ICP baseline/code/three_pose_sources.py`. Calibration **C** (tripod, 0.44 px). Design: [flowchart](figures/experiment%20design.png).
 **Data files:** `data/desk video three pose sources.csv`, `data/desk video layer gap.csv`
 
 | Row | Poses from | Settings |
@@ -52,7 +52,7 @@ PnP noise (upper bound, from 537 consecutive-frame triples): 0.083° rotation, 0
 Desk thickness (IQR, mm; assumes a flat desk; 0–10 / 10–30 / 30–60 / 60–80 cm): A 10.5 / 14.7 / 26.8 / 46.2 · B 7.5 / 12.1 / 25.2 / 51.4 · C 3.1 / 11.1 / 29.8 / 38.3.
 
 ## Row B sweep (23 Nov 2026)
-`p1_baseline_experiment.py <video> --sweep`. Grid: k ∈ {1.5, 2, 2.5, 3, 4} × (v, ω) ∈ {(0.25 m/s, 15°/s), (0.5, 30), (1.0, 60)}. Data: `data/desk video icp settings sweep.csv`. Rerun on recovered video + rebuilt env; the k = 2.5 row reproduces the numbers above exactly.
+`three_pose_sources.py <video> --sweep`. Grid: k ∈ {1.5, 2, 2.5, 3, 4} × (v, ω) ∈ {(0.25 m/s, 15°/s), (0.5, 30), (1.0, 60)}. Data: `data/desk video icp settings sweep.csv`. Rerun on recovered video + rebuilt env; the k = 2.5 row reproduces the numbers above exactly.
 
 | k | frame 10 | median | worst | last | rotation (median) | path |
 | --- | --- | --- | --- | --- | --- | --- |

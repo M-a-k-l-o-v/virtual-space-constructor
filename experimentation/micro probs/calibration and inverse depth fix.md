@@ -2,7 +2,7 @@
 
 **Goal:** check the new code against made-up data where the true answer is known, before trusting it on real footage.
 
-## 1. Calibration (`capture _calibrations/calibrate.py`)
+## 1. Calibration (`capture calibrations/calibrate.py`)
 **Setup:** rendered the 9×6-corner board through a made-up camera (fx = fy = 1450, cx 965, cy 535, k1 0.08, k2 −0.15) at 25 random poses, 0.35–0.6 m away.
 
 | | True | Recovered |

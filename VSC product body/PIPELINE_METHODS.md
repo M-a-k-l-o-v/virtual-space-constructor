@@ -1,6 +1,6 @@
 # Virtual Space Constructor — Media Pipeline Methods Summary
 
-**Project**: this repo (`vsc`), folders `capture _calibrations/` and `Virtual_space_constructor/` (one subfolder per approach: `per_frame_stack_relative_inverse_depth/`, `multi_view_geometry/`).
+**Project**: this repo (`vsc`), folders `capture calibrations/` `VSC product body/multi_view_geometry/`, and the old prototype in `experimentation/pipeline experiments/Checkpoint 1/MIDAS+ICP baseline/code/`.
 **Status**: active. Checkpoint 1 (Renderer). P1 (MiDaS pose drift) finished 23 Nov 2026; P2 (multi-view geometry: VGGT vs COLMAP) under way.
 **Purpose of this file**: reference summary of the capture, encoding, compression, format-conversion, geometry and playback methods in the pipeline: for portfolio / interview review, and as a map of what each script does.
 
@@ -15,7 +15,7 @@
 ```
    ┌──────────────────────────────────────┐
    │ iPhone 14 via Continuity Camera      │  macOS shows the phone as a webcam: 1920x1080, 30 fps, BGR uint8
-   │ (capture _calibrations/camera.py)    │  phone found via ffmpeg's device list; OpenCV picks the 1080p camera
+   │ (capture calibrations/camera.py)    │  phone found via ffmpeg's device list; OpenCV picks the 1080p camera
    └────────┬─────────────────────────────┘
             │  live (image_reconstructor.py)      or      recorded .mp4 (camera.sh → R) → video scripts
             ▼
@@ -59,17 +59,17 @@
    └──────────────────────────────────────┘
 ```
 
-Two experiment scripts sit beside this pipeline (sections 8–9): `p1_baseline_experiment.py` (P1: how far per-frame depth + ICP can go) and `p2_two_view_sfm.py` (P2 warm-up: camera motion and 3D points from two photos, no board, no depth model).
+Two experiment scripts sit beside this pipeline (sections 8–9): `three_pose_sources.py` (P1: how far per-frame depth + ICP can go) and `two_view_sfm.py` (P2 warm-up: camera motion and 3D points from two photos, no board, no depth model).
 
 | Script | What it does |
 | --- | --- |
-| `capture _calibrations/camera.sh` → `camera.py` | Live iPhone view; SPACE = photo, R = record; waits for and reconnects to the phone |
-| `capture _calibrations/calibrate.py` | Camera matrix K and lens distortion from a checkerboard video |
-| `per_frame_stack_relative_inverse_depth/Main.py` → `image_reconstructor.py` | Live capture-by-capture point cloud (SPACE per capture) |
-| `per_frame_stack_relative_inverse_depth/video_reconstruction.py` | One point cloud from a whole video, board poses only |
-| `per_frame_stack_relative_inverse_depth/icp_drift_probe.py` | Chained ICP (old settings) vs board poses |
-| `per_frame_stack_relative_inverse_depth/p1_baseline_experiment.py` | P1: three pose sources (old ICP, best-effort ICP, board) + layering test; `--sweep` for row B settings |
-| `multi_view_geometry/p2_two_view_sfm.py` | P2 warm-up: two-view structure-from-motion from scratch, checked against the board and OpenCV |
+| `capture calibrations/camera.sh` → `camera.py` | Live iPhone view; SPACE = photo, R = record; waits for and reconnects to the phone |
+| `capture calibrations/calibrate.py` | Camera matrix K and lens distortion from a checkerboard video |
+| `experimentation/pipeline experiments/Checkpoint 1/MIDAS+ICP baseline/code/Main.py` → `image_reconstructor.py` | Live capture-by-capture point cloud (SPACE per capture) |
+| `experimentation/pipeline experiments/Checkpoint 1/MIDAS+ICP baseline/code/video_reconstruction.py` | One point cloud from a whole video, board poses only |
+| `experimentation/pipeline experiments/Checkpoint 1/MIDAS+ICP baseline/code/icp_drift_probe.py` | Chained ICP (old settings) vs board poses |
+| `experimentation/pipeline experiments/Checkpoint 1/MIDAS+ICP baseline/code/three_pose_sources.py` | P1: three pose sources (old ICP, best-effort ICP, board) + layering test; `--sweep` for row B settings |
+| `multi_view_geometry/two_view_sfm.py` | P2 warm-up: two-view structure-from-motion from scratch, checked against the board and OpenCV |
 | `multi_view_geometry/vggt_mac_check.py` | VGGT on this Mac: time, memory and pose accuracy vs frame count (NFR1.4) |
 
 ---
@@ -175,7 +175,7 @@ No audio pipeline at all.
 
 The technical core, and where most of the original bugs were.
 
-### 8.1 Camera calibration (`capture _calibrations/calibrate.py`)
+### 8.1 Camera calibration (`capture calibrations/calibrate.py`)
 - Checkerboard video (9x6 inner corners, 15.5 mm squares) → `cv2.calibrateCamera` → K (fx, fy, cx, cy) and distortion
 - Frames the first fit misses by more than 1 px (blur, mid-motion) are dropped and the fit redone
 - Current: attempt C on a tripod, **0.436 px** RMS error, fx = fy = 2235.6 px, simple lens model (k1, k2 only), 429 frames. Stored per camera name in `camera_calibration.json`; valid only at 1920x1080
@@ -208,7 +208,7 @@ The technical core, and where most of the original bugs were.
 
 ## 9. Geometry: structure-from-motion (P2)
 
-### 9.1 Two-view from scratch (`p2_two_view_sfm.py`)
+### 9.1 Two-view from scratch (`two_view_sfm.py`)
 Camera motion and 3D points from two photos alone. Size is unknown (movement comes out with length 1), fixed afterwards from the board's squares for grading.
 1. **Matches**: SIFT (OpenCV) + Lowe's ratio test (0.75)
 2. **Rays**: pixels → directions with K⁻¹, so K drops out of the maths
@@ -263,17 +263,17 @@ RealEstate10K uses 10 random frames per scene, timed on an H100; IMC is tourist-
 | BGR uint8 numpy 1920x1080 | Camera output, video decode |
 | H.264 .mp4 | `captures/videos/` |
 | JPEG | `captures/photos/` |
-| JSON | `capture _calibrations/camera_calibration.json` (K, distortion, board, provenance) |
+| JSON | `capture calibrations/camera_calibration.json` (K, distortion, board, provenance) |
 | RGB float32 numpy / normalised torch tensor | MiDaS input |
 | Inverse-depth / depth float32 numpy | MiDaS output, metric depth |
 | 4x4 float64 transforms | Camera poses (OpenCV convention: x right, y down, z forward; metres) |
 | Nx3 float64 points and colours | Unprojected and triangulated points |
 | Open3D PointCloud | Scene representation |
-| .ply | `captures/ply/` |
+| .ply | `captures/3d results/` |
 | .npz (compressed NumPy) | P1 cache in `captures/cache/` |
 | CSV, PNG | Experiment data and figures in `experimentation/` |
 
-**File names**: plain words for what the file is, no dates or times, e.g. `desk video.mp4`, `desk video midas.ply` (convention in `capture _calibrations/camera.py`). `captures/` is gitignored (personal media, large).
+**File names**: plain words for what the file is, no dates or times, e.g. `desk video.mp4`, `desk video midas.ply` (convention in `capture calibrations/camera.py`). `captures/` is gitignored (personal media, large).
 
 ---
 

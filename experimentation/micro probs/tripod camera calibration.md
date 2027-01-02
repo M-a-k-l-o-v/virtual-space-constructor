@@ -2,7 +2,7 @@
 
 **Goal:** replace attempt B (1.66 px) with a calibration under 0.5 px, fx ≈ fy.
 **Data:** `captures/videos/tripod calibration video.mp4` — 74.8 s, 2243 frames. Phone **still on a tripod in landscape**; the board (15.5 mm squares) moved and tilted in front of it.
-**Saved to** `capture _calibrations/camera_calibration.json` (`iphone14_continuity_1080p`), replacing attempt B.
+**Saved to** `capture calibrations/camera_calibration.json` (`iphone14_continuity_1080p`), replacing attempt B.
 
 ## Result
 | | Attempt B | **Attempt C** |

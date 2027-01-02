@@ -13,10 +13,10 @@ import numpy as np
 PROJECT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 VIDEO = os.path.join(PROJECT, "captures", "videos", "desk video.mp4")
 P1_CACHE = os.path.join(PROJECT, "captures", "cache", "desk video every 10th frame.npz")
-CALIBRATION = os.path.join(PROJECT, "capture _calibrations", "camera_calibration.json")
+CALIBRATION = os.path.join(PROJECT, "capture calibrations", "camera_calibration.json")
 WORK = os.path.join(PROJECT, "captures", "cache", "p12")              # everything slow is saved here
 FRAME_DIR = os.path.join(WORK, "frames")
-OUT = os.path.join(PROJECT, "experimentation", "pipeline experiments", "Checkpoint 1", " feed forward sparse cloud", "data")
+OUT = os.path.join(PROJECT, "experimentation", "pipeline experiments", "Checkpoint 1", "feed forward sparse cloud", "data")
 
 WINDOW_STARTS = [60, 220, 280, 340, 400, 460]     # each window is 6 frames, 10 apart
 FRAME_COUNTS = [2, 4, 6]

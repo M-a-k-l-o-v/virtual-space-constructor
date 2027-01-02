@@ -2,8 +2,8 @@
 
 **Goal (NFR1.4):** does VGGT-1B run on this Mac (Apple M1, 16 GB), how do time and memory grow with frame count, and are its camera poses right?
 **Data:** desk video 1, the same 56 cached frames as P1 (undistorted, calibration C). N evenly spaced frames per run.
-**Code:** `Virtual_space_constructor/multi_view_geometry/vggt_mac_check.py`. VGGT commit `a288dd0`, weights `facebook/VGGT-1B`, PyTorch 2.9 on MPS, 518 × 294 px input.
-**Data file:** `data/vggt on the mac.csv`. **Point clouds:** `captures/ply/desk video vggt <N> frames.ply` (one per run; VGGT's own cameras; least-confident 50% of points dropped, VGGT's default)
+**Code:** `VSC product body/multi_view_geometry/vggt_mac_check.py`. VGGT commit `a288dd0`, weights `facebook/VGGT-1B`, PyTorch 2.9 on MPS, 518 × 294 px input.
+**Data file:** `data/vggt on the mac.csv`. **Point clouds:** `captures/3d results/desk video vggt <N> frames.ply` (one per run; VGGT's own cameras; least-confident 50% of points dropped, VGGT's default)
 **Accuracy** is checked against the board poses, using only scale-free measures (VGGT's output is off by one overall scale):
 - rotation error: the relative rotation between frames i and j, VGGT vs board
 - direction error: the direction the camera moved between frames i and j, VGGT vs board

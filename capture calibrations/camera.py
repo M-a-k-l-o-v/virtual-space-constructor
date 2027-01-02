@@ -10,7 +10,7 @@ ffmpeg, which encodes it to H.264; stopping closes that pipe, so ffmpeg always f
 file cleanly. If the iPhone isn't there yet, or drops out mid-session, the window says so,
 any recording is saved, and it reconnects on its own when the phone comes back.
 
-Run from the project folder:   bash "capture _calibrations/camera.sh"
+Run from the project folder:   bash "capture calibrations/camera.sh"
 """
 
 import os

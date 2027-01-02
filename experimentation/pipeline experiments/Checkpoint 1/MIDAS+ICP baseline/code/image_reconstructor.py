@@ -17,12 +17,12 @@ import numpy as np
 import open3d as o3d
 import collections
 
-# iPhone connection and preview window are shared with the capture scripts (capture _calibrations/camera.py)
-sys.path.append(os.path.join(os.path.dirname(__file__), "..", "..", "capture _calibrations"))
+# iPhone connection and preview window are shared with the capture scripts (capture calibrations/camera.py)
+sys.path.append(os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "..", "capture calibrations"))
 from camera import iphone_listed, open_iphone, show, save_photo, capture_path, PROJECT
 
-# camera intrinsics and checkerboard size, made by capture _calibrations/calibrate.py
-CALIBRATION_FILE = os.path.join(os.path.dirname(__file__), "..", "..", "capture _calibrations", "camera_calibration.json")
+# camera intrinsics and checkerboard size, made by capture calibrations/calibrate.py
+CALIBRATION_FILE = os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "..", "capture calibrations", "camera_calibration.json")
 CAMERA_NAME = "iphone14_continuity_1080p"
 
 with open(CALIBRATION_FILE) as f:
@@ -152,7 +152,7 @@ def manual_capture_reconstruction():
     camera = connect_to_iphone()
 
     scene_points = o3d.geometry.PointCloud()
-    ply_path = capture_path("ply", "live midas reconstruction.ply") # one file per session, rewritten after every capture
+    ply_path = capture_path("3d results", "live midas reconstruction.ply") # one file per session, rewritten after every capture
     session = os.path.splitext(os.path.basename(ply_path))[0] # its photos get the same name
 
     voxel_size = 0.002 # 2 mm: fine enough to see 15.5 mm board squares in a desk-scale scene
@@ -173,7 +173,7 @@ def manual_capture_reconstruction():
             camera = connect_to_iphone()
             continue
 
-        # Show live preview with instructions (same 960x540 window as capture _calibrations/camera.sh)
+        # Show live preview with instructions (same 960x540 window as capture calibrations/camera.sh)
         key, window_closed = show(frame, f"Captures: {capture_count}    SPACE = capture    ESC = done")
 
         # Spacebar pressed - capture!

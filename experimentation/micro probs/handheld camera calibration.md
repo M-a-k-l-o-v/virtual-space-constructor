@@ -4,7 +4,7 @@
 **Data:** `captures/videos/iphone 14 Calibration video.mp4` — 47.7 s, 1432 frames, hand-held over the printed board on a table.
 **Board:** 9×6 inner corners, **15.5 mm squares** (measured by Marv; matches a ruler photo: ≈305 px/cm, square ≈467 px). First run used 1 mm by mistake — that only affects metre scale, not K.
 
-## Result (saved to `capture _calibrations/camera_calibration.json`)
+## Result (saved to `capture calibrations/camera_calibration.json`)
 | | Value | Should be |
 | --- | --- | --- |
 | RMS error | **1.66 px** | < 0.5 px |

@@ -13,7 +13,7 @@
 | Frames with the whole board visible | **0 of ~416** checked — phone too close |
 
 ## What changed because of it
-- Recording moved to Python: OpenCV reads the phone, ffmpeg only encodes. Stopping closes the pipe, so files always finish. → `capture _calibrations/camera.sh` (live view; SPACE = photo, R = record).
+- Recording moved to Python: OpenCV reads the phone, ffmpeg only encodes. Stopping closes the pipe, so files always finish. → `capture calibrations/camera.sh` (live view; SPACE = photo, R = record).
 - The view waits for the iPhone and reconnects if it drops.
 
 ## Learned

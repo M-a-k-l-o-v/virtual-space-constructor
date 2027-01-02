@@ -11,7 +11,7 @@
 #   frame re-creation              the cloud projected into the held-out frame (256 x 144): PSNR where all three
 #                                  methods landed points, coverage, and a copy-the-nearest-frame control
 # Run after run_colmap.py and run_methods.py:
-#   .venv/bin/python Virtual_space_constructor/multi_view_geometry/p12_pose_error/score.py
+#   .venv/bin/python "VSC product body/multi_view_geometry/pose_error/score.py"
 
 import csv
 import os

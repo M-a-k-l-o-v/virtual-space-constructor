@@ -3,7 +3,7 @@
 # Every run is saved as soon as it finishes and skipped next time, so this can be stopped and restarted.
 # Each saved file holds, in the method's own world and scale:
 #   poses (N x 4 x 4), points (N x H x W x 3: one 3D point per pixel), depth (N x H x W), seconds.
-# Run:   .venv/bin/python Virtual_space_constructor/multi_view_geometry/p12_pose_error/run_methods.py [method] [--trial]
+# Run:   .venv/bin/python "VSC product body/multi_view_geometry/pose_error/run_methods.py" [method] [--trial]
 # --trial does window 1 at 2 frames only.
 
 import os
@@ -19,8 +19,8 @@ import torch
 from common import (EXTRA, FRAME_COUNTS, METHODS, P1_CACHE, PROJECT, WINDOW_STARTS, calibration, frame_path, result_path,
                     save_frames, save_safely, window_frames)
 
-sys.path.append(os.path.join(PROJECT, "Virtual_space_constructor", "per_frame_stack_relative_inverse_depth"))
-sys.path.append(os.path.join(PROJECT, "Virtual_space_constructor", "multi_view_geometry"))
+sys.path.append(os.path.join(PROJECT, "experimentation", "pipeline experiments", "Checkpoint 1", "MIDAS+ICP baseline", "code"))
+sys.path.append(os.path.join(PROJECT, "VSC product body", "multi_view_geometry"))
 sys.path.append(os.path.join(PROJECT, ".venv", "src", "dust3r"))
 DEVICE = "mps"
 
@@ -36,7 +36,7 @@ def load_midas_icp():
 
 
 def run_midas_icp(cache, frames):
-    from p1_baseline_experiment import depth_to_points, make_cloud, row_b_best_icp
+    from three_pose_sources import depth_to_points, make_cloud, row_b_best_icp
     pick = [list(cache["frames"]).index(n) for n in frames]
     K, depths, keeps = cache["K"], cache["depths"][pick], cache["keeps"][pick]
     clouds = [make_cloud(depth_to_points(d, k, K)) for d, k in zip(depths, keeps)]

@@ -2,7 +2,7 @@
 #
 # Saves camera poses and, for every pair of frames inside a window, the pixels COLMAP matched
 # (after its own geometry check). The matches are what the duplicate-points score uses.
-# Run:   .venv/bin/python Virtual_space_constructor/multi_view_geometry/p12_pose_error/run_colmap.py
+# Run:   .venv/bin/python "VSC product body/multi_view_geometry/pose_error/run_colmap.py"
 
 import glob
 import os

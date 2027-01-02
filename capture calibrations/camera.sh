@@ -6,8 +6,8 @@
 # Before capturing for reconstruction: Control Center → Video Effects → turn off Center Stage
 # and Portrait — they crop and zoom from frame to frame, which corrupts camera pose.
 #
-# Run from the project folder:   bash "capture _calibrations/camera.sh"
+# Run from the project folder:   bash "capture calibrations/camera.sh"
 # Needs once:  brew install ffmpeg
 
 cd "$(dirname "$0")/.."            # work from the project folder, wherever this is run from
-exec Virtual_space_constructor/live3d_env/bin/python "capture _calibrations/camera.py"
+exec .live3d_env/bin/python "capture calibrations/camera.py"
