@@ -1,24 +1,22 @@
-# board_accuracy.py — how far off can the checkerboard's own camera poses be?
+# board_accuracy.py — how far off can the checkerboard's own camera poses be, and which lens does the desk video fit?
 #
-# The board is the answer key, so methods closer together than its error are a tie. Four checks on the desk video:
-#   1 board against COLMAP, over every pair of frames, grouped by how far the camera moved
-#   2 is the board flat? Let its 54 corners move while solving all the board poses together
-#   3 the same shape from COLMAP's poses alone (corners triangulated), so the board can't mark its own homework
-#   4 which focal length do the board and COLMAP each prefer?
-# Needs the p1.2-data release unzipped in the repo root. About 30 s.
+# The board is the answer key, so methods closer together than its error are a tie. On the desk video:
+#   1 board against COLMAP with the saved calibration, over every pair of frames, by how far the camera moved
+#   2 COLMAP again, free to find the focal length and lens distortion itself, and the same comparison with that lens
+#   3 is the board flat? Its corners triangulated from COLMAP's poses
+# Needs the p1.2-data release unzipped in the repo root. About 2 min the first time, then seconds.
 # Run:   .venv/bin/python Virtual_space_constructor/multi_view_geometry/p12_pose_error/board_accuracy.py
 
 import json
 import os
+import shutil
 
 import cv2
 import numpy as np
 import pycolmap
-from scipy.optimize import least_squares
-from scipy.sparse import lil_matrix
 from scipy.spatial.transform import Rotation
 
-from common import CALIBRATION, VIDEO, WINDOW_STARTS, WORK, calibration, window_frames
+from common import CALIBRATION, FRAME_DIR, VIDEO, WINDOW_STARTS, WORK, calibration, window_frames
 
 BANDS = [(0, .03), (.03, .1), (.1, .2), (.2, .4), (.4, .8), (.8, 9)]      # metres the camera moved
 SIZE = json.load(open(CALIBRATION))["board"]["square_size_m"]
@@ -48,58 +46,52 @@ def to_pose(rotation_vector, t):
 
 
 def flat_board(corners, K, dist):
-    vectors = {}
+    poses = {}
     for n, c in corners.items():
         _, r, t = cv2.solvePnP(FLAT, c, K, dist)
-        vectors[n] = np.r_[r.ravel(), t.ravel()]
-    return vectors
+        poses[n] = to_pose(r.ravel(), t.ravel())
+    return poses
 
 
-def project(x, shape, focal, K, dist):
-    X = Rotation.from_rotvec(x[:, :3]).as_matrix() @ shape.T + x[:, 3:, None]
-    p = X[:, :2] / X[:, 2:]
-    r2 = (p ** 2).sum(1, keepdims=True)
-    return np.moveaxis(p * (1 + dist[0] * r2 + dist[1] * r2 ** 2) * focal, 1, 2) + K[:2, 2]
-
-
-def bent_board(corners, K, dist, free_focal):
-    # every board pose, one shared board shape and (if asked) one focal length, solved together
-    frames, seen = list(corners), np.array(list(corners.values()))
-    start, n = np.array(list(flat_board(corners, K, dist).values())), len(corners)
-
-    def unpack(x):
-        return x[:6 * n].reshape(n, 6), FLAT + x[6 * n + 1:].reshape(54, 3) / 1000, x[6 * n] * 1000 if free_focal else K[0, 0]
-
-    def errors(x):
-        poses, shape, focal = unpack(x)
-        # last part: a weak pull to the printed grid, 1 mm costs 0.3 px
-        return np.r_[(project(poses, shape, focal, K, dist) - seen).ravel(), x[6 * n + 1:] * .3]
-
-    used = lil_matrix((n * 108 + 162, 6 * n + 163), dtype=int)          # which unknowns touch which error
-    for i in range(n):
-        used[i * 108:(i + 1) * 108, 6 * i:6 * i + 6] = 1
-        for c in range(54):
-            used[i * 108 + 2 * c:i * 108 + 2 * c + 2, 6 * n + 1 + 3 * c:6 * n + 4 + 3 * c] = 1
-    used[:n * 108, 6 * n] = 1
-    for c in range(162):
-        used[n * 108 + c, 6 * n + 1 + c] = 1
-    fit = least_squares(errors, np.r_[start.ravel(), K[0, 0] / 1000, np.zeros(162)], jac_sparsity=used, x_scale="jac", max_nfev=25)
-    poses, shape, focal = unpack(fit.x)
-    pixel_error = np.sqrt(((project(poses, shape, focal, K, dist) - seen) ** 2).sum(2).mean())
-    return {f: to_pose(p[:3], p[3:]) for f, p in zip(frames, poses)}, shape, focal, pixel_error
-
-
-def colmap_free_focal():
-    model = pycolmap.Reconstruction(os.path.join(WORK, "colmap", "0"))
-    options = pycolmap.BundleAdjustmentOptions()
-    options.refine_focal_length, options.refine_principal_point, options.refine_extra_params = True, False, False
-    pycolmap.bundle_adjustment(model, options)
+def colmap_own_lens():
+    # COLMAP again on the same matches, now free to find the focal length and distortion itself (about 2 min, then saved)
+    folder = os.path.join(WORK, "colmap_own_lens")
+    if not os.path.exists(os.path.join(folder, "images.bin")):
+        os.makedirs(folder, exist_ok=True)
+        os.makedirs(FRAME_DIR, exist_ok=True)               # COLMAP only checks it exists; the matches are in the database
+        database_path = os.path.join(folder, "database.db")
+        shutil.copy(os.path.join(WORK, "colmap", "database.db"), database_path)
+        database = pycolmap.Database.open(database_path)
+        camera = database.read_all_cameras()[0]
+        K, _ = calibration()
+        camera.model = pycolmap.CameraModelId.RADIAL
+        camera.params = [K[0, 0], K[0, 2] + 0.5, K[1, 2] + 0.5, 0, 0]
+        database.update_camera(camera)
+        database.close()
+        options = pycolmap.IncrementalPipelineOptions()
+        options.ba_refine_focal_length = options.ba_refine_extra_params = True
+        options.ba_refine_principal_point = options.mapper.abs_pose_refine_focal_length = False
+        options.random_seed = 0
+        models = pycolmap.incremental_mapping(database_path, FRAME_DIR, folder, options)
+        max(models.values(), key=lambda m: m.num_reg_images()).write(folder)
+    model = pycolmap.Reconstruction(folder)
     poses = {}
     for image in model.images.values():
         T = np.eye(4)
         T[:3] = image.cam_from_world().matrix()
         poses[int(image.name[6:11])] = np.linalg.inv(T)
-    return poses, list(model.cameras.values())[0].params[:2]
+    return poses, list(model.cameras.values())[0].params
+
+
+def lens_of_raw_video(params):
+    # COLMAP saw frames already undistorted with the saved lens, so chain the two into one lens for the raw video
+    K, dist = calibration()
+    r = np.linspace(0, 0.48, 200)                                 # out to the image corner
+    u = r * (1 + params[3] * r ** 2 + params[4] * r ** 4) * params[0] / K[0, 0]
+    raw = u * (1 + dist[0] * u ** 2 + dist[1] * u ** 4) * K[0, 0]
+    f, a, b = np.linalg.lstsq(np.c_[r, r ** 3, r ** 5], raw, rcond=None)[0]
+    K[0, 0] = K[1, 1] = f
+    return K, np.array([a / f, b / f, 0, 0, 0])
 
 
 def height(shape):
@@ -108,15 +100,14 @@ def height(shape):
     return 1000 * (shape[:, 2] - plane @ np.linalg.lstsq(plane, shape[:, 2], rcond=None)[0])
 
 
-def shape_from_colmap(corners, poses, focal, K, dist):
-    K = K.copy()
-    K[0, 0], K[1, 1] = focal
+def shape_from_colmap(corners, poses, K, dist):
+    # the corners triangulated from COLMAP's poses, so the board can't mark its own homework
     points = []
     for c in range(54):
         rows = []
         for n in corners:
             if n in poses:
-                u, v = cv2.undistortPoints(corners[n][c].reshape(1, 1, 2), calibration()[0], dist, P=K)[0, 0]
+                u, v = cv2.undistortPoints(corners[n][c].reshape(1, 1, 2), K, dist, P=K)[0, 0]
                 M = K @ np.linalg.inv(poses[n])[:3]
                 rows += [u * M[2] - M[0], v * M[2] - M[1]]
         rows = np.array(rows) / np.linalg.norm(rows, axis=1)[:, None]
@@ -156,27 +147,16 @@ def main():
     K, dist = calibration()
     corners = find_corners()
     reference = np.load(os.path.join(WORK, "colmap", "reference.npz"))
-    colmap = dict(zip(reference["frames"], reference["poses"]))
-    flat = flat_board(corners, K, dist)
-    seen = np.array(list(corners.values()))
-    error = project(np.array(list(flat.values())), FLAT, K[0, 0], K, dist) - seen
-    print(f"{len(corners)} frames. Flat board: {np.sqrt((error ** 2).sum(2).mean()):.2f} px error, "
-          f"{100 * (error.mean(0) ** 2).sum() / (error ** 2).sum(2).mean(0).sum():.0f}% of it repeats at the same corners")
-    flat = {n: to_pose(x[:3], x[3:]) for n, x in flat.items()}
-    report("Board (flat, as used so far) vs COLMAP", flat, colmap)
+    saved_lens = dict(zip(reference["frames"], reference["poses"]))
+    report("Saved lens: board vs COLMAP", flat_board(corners, K, dist), saved_lens)
 
-    _, flat_focal, _, _, _ = cv2.calibrateCamera(
-        [FLAT.astype(np.float32)] * len(seen), list(seen.astype(np.float32)), (1920, 1080), K.copy(), dist.copy(),
-        flags=cv2.CALIB_USE_INTRINSIC_GUESS | cv2.CALIB_FIX_ASPECT_RATIO | cv2.CALIB_FIX_PRINCIPAL_POINT
-        | cv2.CALIB_ZERO_TANGENT_DIST | cv2.CALIB_FIX_K1 | cv2.CALIB_FIX_K2 | cv2.CALIB_FIX_K3)
-    free, focal = colmap_free_focal()
-    bent, shape, bent_focal, pixel_error = bent_board(corners, K, dist, free_focal=True)
-    print(f"\nFocal length: calibration {K[0, 0]:.0f}, COLMAP prefers {focal.mean():.0f}, "
-          f"flat board {flat_focal[0, 0]:.0f}, bent board {bent_focal:.0f}")
-    mine, theirs = height(shape), height(shape_from_colmap(corners, free, focal, K, dist))
-    print(f"Bent board: {pixel_error:.2f} px error. Height of each corner, mm, from the board's own fit:\n{mine.reshape(6, 9).round(1)}")
-    print(f"and from COLMAP's poses alone (correlation {np.corrcoef(mine, theirs)[0, 1]:.2f}):\n{theirs.reshape(6, 9).round(1)}")
-    report("Bent board, own focal length vs COLMAP, own focal length", bent, free)
+    own_lens, params = colmap_own_lens()
+    K, dist = lens_of_raw_video(params)
+    print(f"\nLens this video fits: focal length {K[0, 0]:.0f} px, k1 {dist[0]:.3f}, k2 {dist[1]:.3f}")
+    report("Lens from the video: board vs COLMAP", flat_board(corners, K, dist), own_lens)
+    report("How far P1.2's COLMAP reference moves", saved_lens, own_lens)
+    print("\nHeight of each board corner, mm, from COLMAP's poses alone:\n"
+          f"{height(shape_from_colmap(corners, own_lens, K, dist)).reshape(6, 9).round(1)}")
 
 
 if __name__ == "__main__":

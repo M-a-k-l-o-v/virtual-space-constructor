@@ -44,6 +44,41 @@
       "frames_used": 429,
       "source_video": "/Users/yin/Documents/projects/Programming/open3d_world_recon_and_action_sim/capture/../captures/videos/video_2026-11-15_135032_calibration-attempt-C_tripod.mp4",
       "calibrated_on": "2026-11-15"
+    },
+    "iphone14_desk_video_2026-10-28": {
+      "width": 1920,
+      "height": 1080,
+      "fx": 2402.4,
+      "fy": 2402.4,
+      "cx": 970.96,
+      "cy": 553.747,
+      "K": [
+        [
+          2402.4,
+          0.0,
+          970.96
+        ],
+        [
+          0.0,
+          2402.4,
+          553.747
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "dist_coeffs": [
+        0.001,
+        0.02,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "source_video": "captures/videos/video_2026-10-28_162722.mp4",
+      "method": "COLMAP self-calibration, all 119 frames (board_accuracy.py); principal point kept from the 15 Nov calibration",
+      "calibrated_on": "2027-01-02"
     }
   }
 }
