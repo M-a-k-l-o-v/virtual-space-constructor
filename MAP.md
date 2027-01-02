@@ -9,6 +9,7 @@ Find your task in the first table and open only that. Names say what a thing is;
 | What the project is, latest result, setup and rerun steps | `README.md` |
 | What each stage must do | `project requirements.md` |
 | What an experiment found | `experimentation/README.md` (one line each), then the one note you need |
+| Marv's written reports | `experimentation/reports/` |
 | Camera pose: COLMAP, DUSt3R, VGGT, two-view SfM | `VSC product body/multi_view_geometry/` |
 | Pose scores and how they are made | `VSC product body/multi_view_geometry/pose_error/` |
 | How the methods work, step by step | `VSC product body/PIPELINE_METHODS.md` (long, read one section) |
@@ -23,6 +24,7 @@ Find your task in the first table and open only that. Names say what a thing is;
 
 | Folder | What goes in it |
 | --- | --- |
+| `reports/` | Every report Marv makes, as sent, with any correction beside it |
 | `micro probs/` | Small tests that answer one question |
 | `ml experimentation/` | Model training (empty so far) |
 | `pipeline experiments/Checkpoint 1/` | Renderer: `MIDAS+ICP baseline`, `feed forward sparse cloud`, `Completion`, `semantic segmentation` (empty so far) |
