@@ -251,7 +251,7 @@ RealEstate10K uses 10 random frames per scene, timed on an H100; IMC is tourist-
 - Poses vs the board after Sim(3) alignment: ATE/RPE with evo (`--align --correct_scale`)
 - Frames registered (COLMAP can drop frames) and wall-clock time. Compare times on one machine, the 4080: the M1's 188 s for 32 frames can't be set against a 4080 run
 - P1's line-of-sight layering test on each method's own depth and poses
-- A gap smaller than the board's own error is a tie. That error is still to be settled: the notes say 0.08° (P1's PnP noise) and about 1° (two-view test)
+- A gap smaller than the board's tie line is a tie. The line grows with camera movement: rotation about 0.1° at 3–10 cm, 0.4° at 20–40 cm, 1.3° past 80 cm (measured 1 Jan on the desk video, board against COLMAP)
 
 ---
 
