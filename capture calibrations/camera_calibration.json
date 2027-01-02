@@ -1,0 +1,84 @@
+{
+  "convention": "OpenCV pinhole: x right, y down, z forward; pixels for K, metres for the board",
+  "board": {
+    "inner_corners": [
+      9,
+      6
+    ],
+    "square_size_m": 0.0155,
+    "image": "capture calibrations/checkerboard.png"
+  },
+  "cameras": {
+    "iphone14_continuity_1080p": {
+      "width": 1920,
+      "height": 1080,
+      "fx": 2235.579344639355,
+      "fy": 2235.579344639355,
+      "cx": 970.9599473439492,
+      "cy": 553.7469662661229,
+      "K": [
+        [
+          2235.579344639355,
+          0.0,
+          970.9599473439492
+        ],
+        [
+          0.0,
+          2235.579344639355,
+          553.7469662661229
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "dist_coeffs": [
+        -0.015427363975676855,
+        -0.09606183494579641,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rms_reprojection_error_px": 0.4358243553937233,
+      "frames_used": 429,
+      "source_video": "captures/videos/tripod calibration video.mp4",
+      "calibrated_on": "2026-11-15"
+    },
+    "iphone14_desk_video": {
+      "width": 1920,
+      "height": 1080,
+      "fx": 2402.4,
+      "fy": 2402.4,
+      "cx": 970.96,
+      "cy": 553.747,
+      "K": [
+        [
+          2402.4,
+          0.0,
+          970.96
+        ],
+        [
+          0.0,
+          2402.4,
+          553.747
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "dist_coeffs": [
+        0.001,
+        0.02,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "source_video": "captures/videos/desk video.mp4",
+      "method": "COLMAP self-calibration, all 119 frames (board_accuracy.py); principal point kept from the 15 Nov calibration",
+      "calibrated_on": "2027-01-02"
+    }
+  }
+}
