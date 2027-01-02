@@ -221,9 +221,38 @@ Camera motion and 3D points from two photos alone. Size is unknown (movement com
 Result (23 Nov): matches OpenCV when the camera moves 10–30 cm (rotation 0.3–1.1°, direction 2–4°); fails past ~40° of turn, where SIFT can't match the views. One pair can't cover a walk: next is COLMAP (chains of pairs + bundle adjustment) and VGGT (one network over all frames).
 
 ### 9.2 Planned (P2)
-- **COLMAP** (`pycolmap`): incremental structure-from-motion + bundle adjustment over all 56 frames; dense depth (multi-view stereo) needs CUDA, so on the 4080
-- **VGGT**: one forward pass predicts every frame's camera and depth; off by a single overall scale
-- **Score**: P1's line-of-sight layering test on each method's own depth and poses
+**Question:** on dense phone video, does VGGT still beat COLMAP, and is bundle adjustment (BA) worth the extra time?
+
+"Does BA help VGGT?" is already answered in the VGGT paper (Wang et al. 2025), so P2 doesn't re-ask it. The paper's camera-pose scores (AUC, higher is better):
+
+| Method | RealEstate10K, AUC@30 | Time per scene | IMC, AUC@10 |
+| --- | --- | --- | --- |
+| COLMAP | 45.2 (SuperPoint + SuperGlue matches) | ~15 s | 44.79 (SIFT matches) |
+| VGGT, one forward pass | 85.3 | ~0.2 s | 71.26 |
+| VGGT + BA | 93.5 | ~1.8 s | 84.91 |
+
+RealEstate10K uses 10 random frames per scene, timed on an H100; IMC is tourist-photo collections. Neither is dense video from one phone. The desk video is 56 overlapping frames, which should suit COLMAP better (our expectation, not a result from the paper).
+
+**Prediction, from the paper:** VGGT + BA is most accurate, then raw VGGT, then COLMAP. What carries over is the order, not the size of the gaps: the data and the metric are different here.
+
+**Scenes:** three captures, each a different scene (the desk video is the first), all with the board in view. Results are reported per scene, not only as an average, because the winner may change with the scene.
+
+**Three runs, on the same frames within each scene:**
+- **Raw VGGT**: one forward pass predicts every frame's camera and depth; off by a single overall scale
+- **VGGT + BA**: `demo_colmap.py --use_ba` in the VGGT repo. Its matches come from a separate tracker network (VGGSfM), used frozen. Needs CUDA, so on the 4080
+- **COLMAP** (`pycolmap`): incremental structure-from-motion + BA; dense depth (multi-view stereo) needs CUDA, so on the 4080
+
+**What each pair tells us:**
+- Raw VGGT vs COLMAP: does VGGT still win on dense video? **If time is short, protect this pair**
+- Raw VGGT vs VGGT + BA: the accuracy BA buys, and the seconds it costs
+- VGGT + BA vs COLMAP: both refine with BA, so a gap points to what goes into it (matches and starting poses). If raw VGGT loses to COLMAP, this shows whether refinement was the missing part
+
+**Score:**
+- Poses vs the board after Sim(3) alignment: ATE/RPE with evo (`--align --correct_scale`)
+- Frames registered (COLMAP can drop frames) and wall-clock time. Compare times on one machine, the 4080: the M1's 188 s for 32 frames can't be set against a 4080 run
+- P1's line-of-sight layering test on each method's own depth and poses
+- A gap smaller than the board's tie line is a tie: about 0.1° in rotation for the desk video, however far the camera moved. That holds only with the lens fitted to that video (2,402 px, not the saved 2,236 px), so score the desk video with it
+- The two new scenes need their own calibration, at the locked focus they are filmed with. Their tie lines aren't measured yet
 
 ---
 
@@ -273,7 +302,7 @@ Still missing:
 - Hartley, R. I. (1997). In Defense of the Eight-Point Algorithm. *IEEE TPAMI* 19(6). (normalisation)
 - Nistér, D. (2004). An Efficient Solution to the Five-Point Relative Pose Problem. *IEEE TPAMI* 26(6). (OpenCV's `findEssentialMat`)
 - Schönberger, J. L. and Frahm, J.-M. (2016). Structure-from-Motion Revisited. *CVPR*. (COLMAP)
-- Wang, J. et al. (2025). VGGT: Visual Geometry Grounded Transformer. *CVPR*.
+- Wang, J. et al. (2025). VGGT: Visual Geometry Grounded Transformer. *CVPR*. arXiv:2503.11651. (Table 1: RealEstate10K; IMC table: phototourism)
 - Open3D registration docs; PLY format spec; FFmpeg `libx264` docs.
 
 ---
