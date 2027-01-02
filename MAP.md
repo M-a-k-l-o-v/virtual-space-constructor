@@ -14,10 +14,10 @@ Find your task in the first table and open only that. Names say what a thing is;
 | Pose scores and how they are made | `VSC product body/multi_view_geometry/pose_error/` |
 | How the methods work, step by step | `VSC product body/PIPELINE_METHODS.md` (long, read one section) |
 | The old MiDaS + ICP prototype (abandoned, don't build on it) | `experimentation/pipeline experiments/Checkpoint 1/MIDAS+ICP baseline/code/` |
-| Claude's own mesh of the desk | `experimentation/pipeline experiments/Checkpoint 1/Completion/claude desk mesh/` (only on Marv's Mac so far) |
+| Claude's own mesh of the desk | `experimentation/pipeline experiments/Checkpoint 1/Completion/claude desk mesh/` |
 | iPhone capture and camera calibration | `capture calibrations/` |
 | Marv's sketch board | `Cloud Artifacts/` |
-| The app that opens `.ply` files | `tools/ply viewer/` (only on Marv's Mac so far) |
+| The app that opens `.ply` files | `tools/ply viewer/` |
 | Unsettled design questions, terms | `experimentation/open_questions.md`, `experimentation/glossary_cv_3d_reconstruction.md` |
 
 ## experimentation

@@ -19,6 +19,4 @@
 - Live iPhone capture has not been tried since the move; it needs the phone.
 
 ## Next
-- Update the "stacked layers" link on the GitHub profile once this layout is merged.
 - Replace `agent.md` with the coding agent's rules. Its folder paths are from before this move.
-- Decide whether to publish the desk mesh and Ply Viewer code, which are only on the Mac.

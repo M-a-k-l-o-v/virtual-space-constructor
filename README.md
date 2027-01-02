@@ -60,6 +60,7 @@ A fuller map is in [MAP.md](MAP.md).
 | `captures/` | Photos and videos the scripts save. Only the desk video used in P1 and P1.2 is committed |
 | `VSC product body/` | The product's code. So far `multi_view_geometry/`: camera pose (the P1.2 pose error test, two-view SfM, VGGT) |
 | `Cloud Artifacts/` | Sketch board (PDF, in Git LFS) |
+| `tools/` | Ply Viewer, a small Mac app that opens `.ply` files |
 | `handovers/` | Half a page per finished piece of work: decided, changed, next |
 | `experimentation/` | Experiment notes, figures and data: `micro probs/` (small single-question tests), `ml experimentation/` (model training) and `pipeline experiments/` (one folder per checkpoint, with the old MiDaS + ICP prototype's code in its own experiment folder) |
 
