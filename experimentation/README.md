@@ -44,7 +44,13 @@ Start with [why stacking made layers](pipeline%20experiments/Checkpoint%201/MIDA
 | --- | --- |
 | [pose error of MIDAS, DUSt3R and VGGT](pipeline%20experiments/Checkpoint%201/feed%20forward%20sparse%20cloud/pose%20error%20of%20MIDAS,%20DUSt3R%20and%20VGGT.md) | VGGT has the least pose error at 2, 4 and 6 frames (0.16° rotation, 0.9° direction at 6); MiDaS + ICP 2.16° and 11.0°; DUSt3R 0.84° and 13.9°, likely its focal length guess |
 
-`Completion` and `semantic segmentation` are empty so far.
+### Checkpoint 1: Completion
+
+| Note | What it found |
+| --- | --- |
+| [claude desk mesh](pipeline%20experiments/Checkpoint%201/Completion/claude%20desk%20mesh/README.md) | Claude's own object-by-object mesh of the desk video, a baseline to beat: 1.9 mm median distance to COLMAP's points, 19.4 dB on five kept-back frames. Only 21% of the object surface was seen; the rest is guessed |
+
+`semantic segmentation` is empty so far.
 
 ## Why the old prototype failed (MiDaS round, closed 29 Oct)
 1. **MiDaS output used as depth.** It's inverse depth with unknown scale and shift, so near and far were swapped (synthetic: board 618 vs wall 121 "units").
