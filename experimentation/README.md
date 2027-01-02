@@ -18,6 +18,7 @@ Small tests that answer one question.
 | [tripod camera calibration](micro%20probs/tripod%20camera%20calibration.md) | **0.436 px**, fx = fy = 2235.6 (B: 1.66 px, fx 2011.6) — simple lens model, all frames |
 | [two view sfm from scratch](micro%20probs/two%20view%20sfm%20from%20scratch.md) | Hand-built 8-point + polish matches OpenCV at 10–30 cm moves (0.3–1.1°, 2–4°); fails past ~40° turn: one pair can't cover the walk |
 | [vggt on the mac](micro%20probs/vggt%20on%20the%20mac.md) | Runs; **max 32 frames per pass** (~3–4 min, 13.2 GB) after chunked attention + float16; poses ~0.6° rotation error vs board |
+| [checkerboard accuracy and lens](micro%20probs/checkerboard%20accuracy%20and%20lens.md) | The desk video fits a focal length of **2,402 px**, not the calibrated 2,236. With it, the board and COLMAP agree to about 0.1° at any distance; with the old one the gap reached 1.3° |
 
 ## ml experimentation
 Model training. Empty so far.
